@@ -12,7 +12,7 @@ local function cacheFile()
 end
 
 local function circle(key, children)
-  return ui.column({ key = key, width = 82, height = 82, radius = 41, fill = style.TOKENS.cardFill,
+  return ui.column({ key = key, width = 82, height = 82, radius = math.min(style.TOKENS.radius * 1.7, 41), fill = style.TOKENS.cardFill,
     border = style.TOKENS.cardBorder, borderWidth = 1, align = "center", justify = "center", gap = 2 }, children)
 end
 
@@ -31,7 +31,7 @@ function update()
   end
   local f = style.fonts()
   desktopWidget.render(ui.column({ key = "wx", gap = 8, align = "stretch" }, {
-    ui.row({ key = "pill", height = 82, radius = 41, fill = style.TOKENS.cardFill, border = style.TOKENS.cardBorder,
+    ui.row({ key = "pill", height = 82, radius = math.min(style.TOKENS.radius * 1.7, 41), fill = style.TOKENS.cardFill, border = style.TOKENS.cardBorder,
       borderWidth = 1, paddingH = 22, gap = 14, align = "center" }, {
       ui.glyph({ key = "icon", name = r.glyph, size = 30, color = style.TOKENS.accent }),
       ui.label({ key = "label", text = r.label, fontSize = 15, fontFamily = f.sans, color = style.TOKENS.fg }),

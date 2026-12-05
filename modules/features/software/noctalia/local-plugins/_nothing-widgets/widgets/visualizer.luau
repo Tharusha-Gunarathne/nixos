@@ -16,7 +16,7 @@ local building = nil    -- prefix being rendered
 local function atlas()
   local dir = noctalia.pluginDataDir()
   if not dir then return nil end
-  local accent = noctalia.getColor(style.TOKENS.accent) or "#ffffff"
+  local accent = style.hex(style.TOKENS.accent)
   local want = dir .. "/viz-" .. string.gsub(accent, "#", "") .. "-" .. SIZE
   if prefix == want then return prefix end
   if noctalia.fileExists(want .. "-" .. (BARS - 1) .. "-" .. (LEVELS - 1) .. ".png") then

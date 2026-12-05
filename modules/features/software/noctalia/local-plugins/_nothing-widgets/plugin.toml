@@ -13,6 +13,22 @@ id = "devices"
 entry = "widgets/devices.luau"
 
 [[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
+[[desktop_widget.setting]]
 key = "poll_seconds"
 type = "int"
 label_key = "settings.poll_seconds.label"
@@ -24,6 +40,22 @@ max = 600
 [[desktop_widget]]
 id = "github"
 entry = "widgets/github.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "refresh_minutes"
@@ -48,6 +80,22 @@ id = "system"
 entry = "widgets/system.luau"
 
 [[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
+[[desktop_widget.setting]]
 key = "show_gpu"
 type = "bool"
 label_key = "settings.show_gpu.label"
@@ -57,6 +105,13 @@ default = false
 [[desktop_widget]]
 id = "clock-digital"
 entry = "widgets/clock_digital.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
 
 [[desktop_widget.setting]]
 key = "use_24h"
@@ -77,6 +132,22 @@ id = "clock-large"
 entry = "widgets/clock_large.luau"
 
 [[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
+[[desktop_widget.setting]]
 key = "use_24h"
 type = "bool"
 label_key = "settings.use_24h.label"
@@ -87,21 +158,92 @@ default = true
 id = "clock-analog"
 entry = "widgets/clock_analog.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
 [[desktop_widget]]
 id = "date"
 entry = "widgets/date.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget]]
 id = "weather"
 entry = "widgets/weather.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "media"
 entry = "widgets/media.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "photo"
 entry = "widgets/photo.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "image_path"
@@ -115,6 +257,22 @@ id = "note"
 entry = "widgets/note.luau"
 
 [[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
+[[desktop_widget.setting]]
 key = "text"
 type = "string"
 label_key = "settings.text.label"
@@ -124,6 +282,22 @@ default = ""
 [[desktop_widget]]
 id = "greeting"
 entry = "widgets/greeting.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "use_24h"
@@ -136,13 +310,61 @@ default = true
 id = "uptime"
 entry = "widgets/uptime.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "progress"
 entry = "widgets/progress.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "pomodoro"
 entry = "widgets/pomodoro.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "focus_minutes"
@@ -166,13 +388,61 @@ max = 60
 id = "toggles"
 entry = "widgets/toggles.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "visualizer"
 entry = "widgets/visualizer.luau"
 
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
 [[desktop_widget]]
 id = "glyph"
 entry = "widgets/glyph.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "lights"
@@ -186,6 +456,13 @@ max = 6
 [[desktop_widget]]
 id = "glyphmatrix"
 entry = "widgets/glyphmatrix.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
 
 [[desktop_widget.setting]]
 key = "mode"
@@ -208,6 +485,22 @@ default = true
 [[desktop_widget]]
 id = "pet"
 entry = "widgets/pet.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
 
 [[desktop_widget.setting]]
 key = "animal"

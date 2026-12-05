@@ -3,12 +3,46 @@
 -- Colours are Noctalia palette roles so the shell recolours them live.
 local M = {}
 
-M.TOKENS = {
-  radius = 24, pad = 16, gap = 10,
+local STATIC = {
+  pad = 16, gap = 10,
   cardFill = "surface_container", cardBorder = "outline_variant",
-  fg = "on_surface", dim = "on_surface_variant",
-  accent = "primary", danger = "error",
+  fg = "on_surface", dim = "on_surface_variant", danger = "error",
 }
+
+-- The shell API; tests substitute a stub with setHost (module globals are
+-- not shared with the test script in the Luau CLI).
+local host = nil
+function M.setHost(h) host = h end
+local function api()
+  return host or noctalia
+end
+
+local function config(key)
+  local n = api()
+  return n and n.getConfig and n.getConfig(key) or nil
+end
+
+-- accent and radius are per-widget settings (accent_color, corner_radius),
+-- read live so a change in the widget's settings applies on the next render.
+M.TOKENS = setmetatable({}, {
+  __index = function(_, k)
+    if k == "accent" then
+      local c = config("accent_color")
+      return (type(c) == "string" and c ~= "") and c or "primary"
+    elseif k == "radius" then
+      local r = tonumber(config("corner_radius"))
+      return r and math.clamp(r, 0, 60) or 24
+    end
+    return STATIC[k]
+  end,
+})
+
+-- A colour setting may hold a palette role or a hex value; Pillow needs hex.
+function M.hex(colour: string, fallback: string?): string
+  if string.sub(colour, 1, 1) == "#" then return colour end
+  local n = api()
+  return (n and n.getColor and n.getColor(colour)) or fallback or "#ffffff"
+end
 
 -- Fonts load lazily: noctalia.loadFont needs the shell runtime.
 local loaded = nil
@@ -92,6 +126,15 @@ function M.dotGrid(cells, dotPx: number, gap: number, colourFor, key: string?)
     table.insert(rows, ui.row({ key = "r" .. r, gap = gap }, items))
   end
   return ui.column({ key = key, gap = gap }, rows)
+end
+
+-- Round filled button in the widget's accent (ui.button's "primary" variant
+-- would always use the theme primary, ignoring accent_color).
+function M.accentButton(key: string, glyph: string, onClick)
+  return ui.column({ key = key, width = 34, height = 34, radius = 17, fill = M.TOKENS.accent,
+    align = "center", justify = "center", onClick = onClick }, {
+    ui.glyph({ key = "g", name = glyph, size = 16, color = "surface" }),
+  })
 end
 
 return M

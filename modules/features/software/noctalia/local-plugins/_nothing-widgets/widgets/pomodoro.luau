@@ -63,8 +63,8 @@ function update()
     }),
     ui.row({ key = "ctl", gap = 10, align = "center" }, {
       ui.button({ key = "reset", glyph = "refresh", variant = "ghost", onClick = function() set(pomo.reset(s, os.time())) end }),
-      ui.button({ key = "play", glyph = s.running and "player-pause" or "player-play", variant = "primary",
-        onClick = function() set(pomo.toggle(s, os.time())) end }),
+      style.accentButton("play", s.running and "player-pause" or "player-play",
+        function() set(pomo.toggle(s, os.time())) end),
       ui.button({ key = "skip", glyph = "player-track-next", variant = "ghost", onClick = function() set(pomo.skip(s, os.time())) end }),
     }),
   }))

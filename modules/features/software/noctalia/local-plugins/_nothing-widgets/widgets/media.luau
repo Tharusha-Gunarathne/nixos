@@ -26,7 +26,7 @@ function update()
   local art
   local artPath = p and localArt(p.artUrl or "")
   if artPath then
-    art = ui.image({ key = "art", path = artPath, width = 92, height = 92, radius = 16, fit = "cover" })
+    art = ui.image({ key = "art", path = artPath, width = 92, height = 92, radius = math.floor(style.TOKENS.radius * 0.66), fit = "cover" })
   else
     art = ui.column({ key = "art", width = 92, height = 92, align = "center", justify = "center" }, {
       style.dotGrid(NOTE, 8, 3, function(v)
@@ -38,8 +38,7 @@ function update()
   local playing = p and p.status == "Playing"
   local controls = ui.row({ key = "ctl", gap = 6, justify = "center", visible = p ~= nil }, {
     ui.button({ key = "prev", glyph = "player-skip-back", variant = "ghost", onClick = media("previous") }),
-    ui.button({ key = "play", glyph = playing and "player-pause" or "player-play", variant = "primary",
-      onClick = media("toggle") }),
+    style.accentButton("play", playing and "player-pause" or "player-play", media("toggle")),
     ui.button({ key = "next", glyph = "player-skip-forward", variant = "ghost", onClick = media("next") }),
   })
   local artists = p and table.concat(p.artists or {}, ", ") or ""
