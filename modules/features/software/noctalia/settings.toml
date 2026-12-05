@@ -70,16 +70,7 @@ widget_order = [
     "desktop-widget-0000000000000009",
     "desktop-widget-0000000000000010",
     "desktop-widget-0000000000000014",
-    "desktop-widget-0000000000000015",
-    "desktop-widget-0000000000000019",
-    "desktop-widget-0000000000000020",
-    "desktop-widget-0000000000000021",
-    "desktop-widget-0000000000000022",
-    "desktop-widget-0000000000000024",
-    "desktop-widget-0000000000000016",
-    "desktop-widget-0000000000000017",
-    "desktop-widget-0000000000000018",
-    "desktop-widget-0000000000000023"
+    "desktop-widget-0000000000000015"
 ]
 
     [desktop_widgets.grid]
@@ -200,8 +191,8 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000007]
     box_height = 150.0
     box_width = 340.0
-    cx = 1543.5
-    cy = 192.5
+    cx = 1420.0
+    cy = 210.0
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
@@ -271,7 +262,7 @@ widget_order = [
     box_height = 240.0
     box_width = 220.0
     cx = 1470.0
-    cy = 700.0
+    cy = 690.0
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
@@ -279,132 +270,6 @@ widget_order = [
     type = "REDACTED-USERNAME/nothing-widgets:pomodoro"
 
         [desktop_widgets.widget.desktop-widget-0000000000000015.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000016]
-    box_height = 150.0
-    box_width = 270.0
-    cx = 1110.0
-    cy = 720.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:toggles"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000016.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000017]
-    box_height = 240.0
-    box_width = 220.0
-    cx = 560.0
-    cy = 880.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:media"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000017.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000018]
-    box_height = 200.0
-    box_width = 220.0
-    cx = 830.0
-    cy = 880.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:greeting"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000018.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000019]
-    box_height = 200.0
-    box_width = 200.0
-    cx = 1090.0
-    cy = 900.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:progress"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000019.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000020]
-    box_height = 110.0
-    box_width = 260.0
-    cx = 1400.0
-    cy = 960.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:uptime"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000020.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000021]
-    box_height = 210.0
-    box_width = 210.0
-    cx = 560.0
-    cy = 600.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:visualizer"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000021.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000022]
-    box_height = 180.0
-    box_width = 200.0
-    cx = 1250.0
-    cy = 250.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:glyph"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000022.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000023]
-    box_height = 240.0
-    box_width = 240.0
-    cx = 1250.0
-    cy = 520.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:glyphmatrix"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000023.settings]
-        background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000024]
-    box_height = 150.0
-    box_width = 220.0
-    cx = 1480.0
-    cy = 500.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:pet"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000024.settings]
         background = false
 
 [dock]
