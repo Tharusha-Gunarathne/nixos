@@ -1,1 +1,8 @@
-{}
+{
+  "settings": {
+    "poll_seconds": {
+      "label": "Refresh every (seconds)",
+      "description": "How often battery levels are read"
+    }
+  }
+}

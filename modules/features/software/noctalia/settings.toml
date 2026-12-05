@@ -46,14 +46,16 @@ type = "power_profile"
 type = "dark_mode"
 
 [desktop_widgets]
-enabled = false
+enabled = true
 schema_version = 2
 widget_order = [
     "desktop-widget-0000000000000001",
     "desktop-widget-0000000000000002",
     "desktop-widget-0000000000000003",
     "desktop-widget-0000000000000004",
-    "desktop-widget-0000000000000005"
+    "desktop-widget-0000000000000005",
+    "desktop-widget-0000000000000006",
+    "desktop-widget-0000000000000007"
 ]
 
     [desktop_widgets.grid]
@@ -66,6 +68,7 @@ widget_order = [
     box_width = 536.0
     cx = 841.0069580078125
     cy = 405.11996459960938
+    enabled = false
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
@@ -84,6 +87,7 @@ widget_order = [
     box_width = 440.0
     cx = 853.0
     cy = 564.969970703125
+    enabled = false
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
@@ -102,8 +106,8 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000003]
     box_height = 192.0
     box_width = 208.0
-    cx = 1567.5809326171875
-    cy = 668.87255859375
+    cx = 1570.08203125
+    cy = 661.5
     enabled = false
     output = "eDP-1"
     placement_height = 1066.0
@@ -148,6 +152,40 @@ widget_order = [
         [desktop_widgets.widget.desktop-widget-0000000000000005.settings]
         background_opacity = 0.75
         font_family = "Unifont"
+
+    [desktop_widgets.widget.desktop-widget-0000000000000006]
+    box_height = 311.5
+    box_width = 703.0
+    cx = 841.0069580078125
+    cy = 525.5
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "nirusaki/clearclock:desktop"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000006.settings]
+        adaptiveColors = true
+        adaptiveGradients = false
+        background = false
+        clockFontSize = 218
+        fontGlassStrength = 0.45000000000000001
+        frostedFont = true
+        renderInstance = "desktop-widget-0000000000000006"
+
+    [desktop_widgets.widget.desktop-widget-0000000000000007]
+    box_height = 150.0
+    box_width = 340.0
+    cx = 1543.5
+    cy = 192.5
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:devices"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
+        background = false
 
 [dock]
 active_scale = 1.1000000163912773
@@ -354,7 +392,9 @@ enabled = [
     "icefish/phone-operate",
     "kenn/keybind-cheatsheet",
     "REDACTED-USERNAME/hotspot",
-    "noctalia/wallpaper_depth"
+    "noctalia/wallpaper_depth",
+    "nirusaki/clearclock",
+    "REDACTED-USERNAME/nothing-widgets"
 ]
 
 [shell]
@@ -376,6 +416,7 @@ umbriel_audio_provider_enabled = true
     auto_sync = true
 
     [shell.panel]
+    border_width = 0.0
     open_near_click_control_center = true
     open_near_click_session = true
     open_near_click_wallpaper = true

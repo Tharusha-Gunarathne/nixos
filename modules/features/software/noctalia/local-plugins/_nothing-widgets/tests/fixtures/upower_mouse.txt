@@ -1,0 +1,13 @@
+  native-path:          /org/bluez/hci0/dev_AA_BB_CC_DD_EE_02
+  model:                MX Master 3S
+  power supply:         no
+  updated:              Sat 05 Dec 2026 10:00:00 AM +0530 (5 seconds ago)
+  has history:          yes
+  has statistics:       yes
+  mouse
+    present:             yes
+    rechargeable:        yes
+    state:               charging
+    warning-level:       none
+    percentage:          15%
+    icon-name:          'battery-low-charging-symbolic'

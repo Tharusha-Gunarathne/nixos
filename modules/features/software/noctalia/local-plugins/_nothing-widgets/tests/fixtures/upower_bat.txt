@@ -1,0 +1,26 @@
+  native-path:          BAT1
+  model:                L23M4PC3
+  power supply:         yes
+  updated:              Sat 05 Dec 2026 10:09:03 AM +0530 (10 seconds ago)
+  has history:          yes
+  has statistics:       yes
+  battery
+    present:             yes
+    rechargeable:        yes
+    state:               pending-charge
+    warning-level:       none
+    energy:              68.66 Wh
+    energy-empty:        0 Wh
+    energy-full:         87.27 Wh
+    energy-full-design:  99.9 Wh
+    voltage-min-design:  15.56 V
+    capacity-level:      Normal
+    energy-rate:         0 W
+    voltage:             16.513 V
+    charge-cycles:       169
+    percentage:          79%
+    capacity:            87.3574%
+    technology:          lithium-polymer
+    charge-threshold-supported:    yes
+    icon-name:          'battery-full-charging-symbolic'
+

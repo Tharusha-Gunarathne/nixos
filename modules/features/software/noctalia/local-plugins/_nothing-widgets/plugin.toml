@@ -9,5 +9,14 @@ description = "Nothing-style desktop widgets that follow the Noctalia accent col
 tags = ["desktop", "widgets", "nothing"]
 
 [[desktop_widget]]
-id = "hello"
-entry = "widgets/hello.luau"
+id = "devices"
+entry = "widgets/devices.luau"
+
+[[desktop_widget.setting]]
+key = "poll_seconds"
+type = "int"
+label_key = "settings.poll_seconds.label"
+description_key = "settings.poll_seconds.description"
+default = 60
+min = 15
+max = 600
