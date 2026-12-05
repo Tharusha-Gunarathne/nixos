@@ -1,0 +1,13 @@
+id = "tharusha-gunarathne/nothing-widgets"
+name = "Nothing Widgets"
+version = "0.1.0"
+plugin_api = 59
+author = "tharusha-gunarathne; designs from Nothing KDE Widgets by Contraill"
+license = "GPL-3.0-or-later"
+icon = "layout-dashboard"
+description = "Nothing-style desktop widgets that follow the Noctalia accent colour."
+tags = ["desktop", "widgets", "nothing"]
+
+[[desktop_widget]]
+id = "hello"
+entry = "widgets/hello.luau"

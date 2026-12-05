@@ -13,6 +13,7 @@
       "alexander/screen-toolkit"
       "icefish/phone-operate"
       "kenn/keybind-cheatsheet"
+      "nirusaki/clearclock"
       # "cleboost/hotspot"
     ];
 
@@ -35,9 +36,36 @@
       substituteInPlace $out/phone-operate/widget.luau \
         --replace-fail '	barWidget.render(container(' '	barWidget.setVisible(d ~= nil)
       	barWidget.render(container('
+
+      # ClearClock's frosted-glass font is drawn by render.py, which needs
+      # Pillow. Point it at a pinned Python that has it instead of whatever
+      # bare `python3` is on PATH (the system one has no Pillow).
+      substituteInPlace $out/clearclock/wallpaper.luau \
+        --replace-fail '{"python3", ' '{"${pkgs.python3.withPackages (ps: [ps.pillow])}/bin/python3", '
+    '';
+
+    # Nothing-style desktop widgets, authored in this repo. Fonts come from the
+    # upstream Nothing KDE theme (SIL OFL); render.py/devices.py run under a
+    # pinned Pillow Python. @envfile@ is only a path: the GitHub token is read
+    # from it at runtime, so it never enters the store.
+    nothingKdeTheme = pkgs.fetchFromGitHub {
+      owner = "Contraill";
+      repo = "Nothing-Kde-Theme";
+      rev = "156f19ab9f4e499d341475bbf891985e0d5d865a";
+      hash = "sha256-6fSKOXwqPY6RD6helHJ1NlmYlOKFMTXHLsmOAWz6h7E=";
+    };
+    nothingWidgets = pkgs.runCommand "noctalia-nothing-widgets" {} ''
+      cp -r --no-preserve=mode ${./local-plugins/_nothing-widgets} $out
+      rm -rf $out/tests $out/tools
+      mkdir -p $out/fonts
+      cp ${nothingKdeTheme}/widgets/shared/fonts/* $out/fonts/
+      find $out -name '*.luau' -exec sed -i \
+        -e 's|@python@|${pkgs.python3.withPackages (ps: [ps.pillow])}/bin/python3|g' \
+        -e 's|@envfile@|${config.myConfig.repoRoot}/.env.local|g' {} +
     '';
 
     localPlugins = {
+      nothing-widgets = "${nothingWidgets}";
       hotspot = "${inputs.noctalia.inputs.noctalia-hotspot-plugin}/hotspot";
     };
   in {
