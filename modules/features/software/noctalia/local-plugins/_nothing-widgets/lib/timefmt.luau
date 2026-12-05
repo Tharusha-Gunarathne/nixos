@@ -27,4 +27,17 @@ function M.city(tz: string?): string?
   return string.upper((string.gsub(last, "_", " ")))
 end
 
+function M.greeting(hour: number): string
+  if hour >= 5 and hour < 12 then return "GOOD MORNING" end
+  if hour >= 12 and hour < 17 then return "GOOD AFTERNOON" end
+  if hour >= 17 and hour < 22 then return "GOOD EVENING" end
+  return "GOOD NIGHT"
+end
+
+-- Fraction of the year elapsed at the start of day `yday` (1-based).
+function M.dayOfYearFraction(yday: number, year: number): number
+  local leap = (year % 4 == 0 and year % 100 ~= 0) or year % 400 == 0
+  return (yday - 1) / (leap and 366 or 365)
+end
+
 return M

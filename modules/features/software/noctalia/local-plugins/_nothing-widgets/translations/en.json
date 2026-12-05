@@ -23,6 +23,22 @@
     "timezone": {
       "label": "Time zone",
       "description": "IANA zone such as Europe/London for a world clock; empty for local time"
+    },
+    "image_path": {
+      "label": "Photo",
+      "description": "Image file to show"
+    },
+    "text": {
+      "label": "Note text",
+      "description": "What the note says"
+    },
+    "focus_minutes": {
+      "label": "Focus minutes",
+      "description": "Length of a focus round"
+    },
+    "break_minutes": {
+      "label": "Break minutes",
+      "description": "Length of a break"
     }
   }
 }

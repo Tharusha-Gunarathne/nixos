@@ -59,9 +59,13 @@ widget_order = [
     "desktop-widget-0000000000000008",
     "desktop-widget-0000000000000009",
     "desktop-widget-0000000000000010",
-    "desktop-widget-0000000000000011",
-    "desktop-widget-0000000000000012",
-    "desktop-widget-0000000000000013"
+    "desktop-widget-0000000000000014",
+    "desktop-widget-0000000000000015",
+    "desktop-widget-0000000000000016",
+    "desktop-widget-0000000000000017",
+    "desktop-widget-0000000000000018",
+    "desktop-widget-0000000000000019",
+    "desktop-widget-0000000000000020"
 ]
 
     [desktop_widgets.grid]
@@ -235,46 +239,102 @@ widget_order = [
         [desktop_widgets.widget.desktop-widget-0000000000000010.settings]
         background = false
 
-    [desktop_widgets.widget.desktop-widget-0000000000000011]
+    [desktop_widgets.widget.desktop-widget-0000000000000014]
+    box_height = 200.0
+    box_width = 200.0
+    cx = 230.0
+    cy = 430.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:weather"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000014.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000015]
+    box_height = 240.0
+    box_width = 220.0
+    cx = 1470.0
+    cy = 700.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:pomodoro"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000015.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000016]
     box_height = 150.0
-    box_width = 360.0
-    cx = 700.0
-    cy = 880.0
+    box_width = 270.0
+    cx = 1110.0
+    cy = 720.0
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:clock-digital"
+    type = "REDACTED-USERNAME/nothing-widgets:toggles"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000011.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000016.settings]
         background = false
 
-    [desktop_widgets.widget.desktop-widget-0000000000000012]
-    box_height = 200.0
-    box_width = 200.0
-    cx = 1000.0
+    [desktop_widgets.widget.desktop-widget-0000000000000017]
+    box_height = 240.0
+    box_width = 220.0
+    cx = 560.0
     cy = 880.0
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:clock-large"
+    type = "REDACTED-USERNAME/nothing-widgets:media"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000012.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000017.settings]
         background = false
 
-    [desktop_widgets.widget.desktop-widget-0000000000000013]
+    [desktop_widgets.widget.desktop-widget-0000000000000018]
     box_height = 200.0
-    box_width = 200.0
-    cx = 1200.0
+    box_width = 220.0
+    cx = 830.0
     cy = 880.0
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:clock-analog"
+    type = "REDACTED-USERNAME/nothing-widgets:greeting"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000013.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000018.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000019]
+    box_height = 200.0
+    box_width = 200.0
+    cx = 1090.0
+    cy = 900.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:progress"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000019.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000020]
+    box_height = 110.0
+    box_width = 260.0
+    cx = 1400.0
+    cy = 960.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:uptime"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000020.settings]
         background = false
 
 [dock]

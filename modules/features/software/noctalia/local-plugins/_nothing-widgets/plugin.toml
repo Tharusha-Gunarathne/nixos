@@ -90,3 +90,78 @@ entry = "widgets/clock_analog.luau"
 [[desktop_widget]]
 id = "date"
 entry = "widgets/date.luau"
+
+[[desktop_widget]]
+id = "weather"
+entry = "widgets/weather.luau"
+
+[[desktop_widget]]
+id = "media"
+entry = "widgets/media.luau"
+
+[[desktop_widget]]
+id = "photo"
+entry = "widgets/photo.luau"
+
+[[desktop_widget.setting]]
+key = "image_path"
+type = "file"
+label_key = "settings.image_path.label"
+description_key = "settings.image_path.description"
+default = ""
+
+[[desktop_widget]]
+id = "note"
+entry = "widgets/note.luau"
+
+[[desktop_widget.setting]]
+key = "text"
+type = "string"
+label_key = "settings.text.label"
+description_key = "settings.text.description"
+default = ""
+
+[[desktop_widget]]
+id = "greeting"
+entry = "widgets/greeting.luau"
+
+[[desktop_widget.setting]]
+key = "use_24h"
+type = "bool"
+label_key = "settings.use_24h.label"
+description_key = "settings.use_24h.description"
+default = true
+
+[[desktop_widget]]
+id = "uptime"
+entry = "widgets/uptime.luau"
+
+[[desktop_widget]]
+id = "progress"
+entry = "widgets/progress.luau"
+
+[[desktop_widget]]
+id = "pomodoro"
+entry = "widgets/pomodoro.luau"
+
+[[desktop_widget.setting]]
+key = "focus_minutes"
+type = "int"
+label_key = "settings.focus_minutes.label"
+description_key = "settings.focus_minutes.description"
+default = 25
+min = 1
+max = 180
+
+[[desktop_widget.setting]]
+key = "break_minutes"
+type = "int"
+label_key = "settings.break_minutes.label"
+description_key = "settings.break_minutes.description"
+default = 5
+min = 1
+max = 60
+
+[[desktop_widget]]
+id = "toggles"
+entry = "widgets/toggles.luau"
