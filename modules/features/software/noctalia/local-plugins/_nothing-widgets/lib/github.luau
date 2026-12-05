@@ -26,6 +26,22 @@ function M.toGrid(json, keepWeeks: number)
   return { weeks = weeks, total = cal.totalContributions, max = max }
 end
 
+-- Contributions on days dated in `year`. The API calendar is a rolling
+-- 365 days, so its totalContributions spans two years.
+function M.yearTotal(json, year: number): number
+  local cal = json.data.viewer.contributionsCollection.contributionCalendar
+  local prefix = tostring(year) .. "-"
+  local sum = 0
+  for _, week in cal.weeks do
+    for _, day in week.contributionDays do
+      if string.sub(day.date, 1, #prefix) == prefix then
+        sum += day.contributionCount
+      end
+    end
+  end
+  return sum
+end
+
 -- 0 for no contributions, otherwise 1..4 relative to the busiest day.
 function M.level(count: number, max: number): number
   if count <= 0 or max <= 0 then return 0 end

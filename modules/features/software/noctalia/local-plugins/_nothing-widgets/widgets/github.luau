@@ -15,6 +15,7 @@ local state = { interval = 1800, failures = 0, error = nil }
 local nextAt = 0
 local inFlight = false
 local grid = nil   -- { weeks, total, max }
+local calendar = nil -- raw API response, kept for the yearly total
 local fetchedAt = 0
 
 local function cachePath()
@@ -32,6 +33,7 @@ local function loadCache()
     local okGrid, g = pcall(github.toGrid, data.calendar, 53)
     if okGrid then
       grid = g
+      calendar = data.calendar
       fetchedAt = data.fetchedAt or 0
     end
   end
@@ -39,14 +41,20 @@ end
 
 local function draw()
   local weeks = math.clamp(noctalia.getConfig("weeks") or 53, 8, 53)
+  local year = tonumber(noctalia.formatTime("%Y", os.time())) or 1970
+  local total = nil
+  if calendar then
+    local ok, n = pcall(github.yearTotal, calendar, year)
+    if ok then total = n end
+  end
   local header = ui.row({ key = "head", align = "center", justify = "space_between" }, {
     ui.row({ key = "title", gap = 6, align = "center" }, {
       ui.glyph({ key = "logo", name = "brand-github", size = 14, color = style.TOKENS.dim }),
-      style.caption("CONTRIBUTIONS", 11, style.TOKENS.dim, "caption"),
+      style.caption("CONTRIBUTIONS " .. tostring(year), 11, style.TOKENS.dim, "caption"),
       ui.box({ key = "stale", width = 5, height = 5, radius = 3, fill = style.TOKENS.dim,
         visible = grid ~= nil and (os.time() - fetchedAt) > 2 * state.interval }),
     }),
-    style.dotText(grid and tostring(grid.total) or "--", 16, style.TOKENS.fg, "total"),
+    style.dotText(total and tostring(total) or "--", 16, style.TOKENS.fg, "total"),
   })
   local body
   if grid then
@@ -104,6 +112,7 @@ local function fetch()
         if okGrid then
           good = true
           grid = g
+          calendar = data
           fetchedAt = os.time()
           local path = cachePath()
           if path then
