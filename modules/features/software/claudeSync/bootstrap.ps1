@@ -24,7 +24,9 @@
 [CmdletBinding()]
 param(
   [string]$SharedRoot,
-  [switch]$Uninstall
+  [switch]$Uninstall,
+  # Create the links and stop (used by the tests; a real setup needs the rest).
+  [switch]$LinksOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,7 +45,7 @@ foreach ($name in @('projects') + @($Manifest.linkDirs) + @($Manifest.perEntryDi
   $Links += [PSCustomObject]@{ Local = (Join-Path $ClaudeDir $name); Target = (Join-Path $SharedRoot $name); LocalWins = $false }
 }
 foreach ($p in $Manifest.homeLinkDirs.PSObject.Properties) {   # e.g. .claude-mem -> claude-mem
-  # A database can't be merged file by file, so Windows' copy wins the first move.
+  # A database can't be merged file by file: the fuller one wins (Install-Link).
   $Links += [PSCustomObject]@{ Local = (Join-Path $env:USERPROFILE $p.Name); Target = (Join-Path $SharedRoot $p.Value); LocalWins = $true }
 }
 
@@ -75,17 +77,34 @@ function Move-Merge([string]$Src, [string]$Dst) {
   }
 }
 
+# Size of the largest database in a folder (0 when there is none).
+function Get-DatabaseSize([string]$Path) {
+  $db = @(Get-ChildItem -LiteralPath $Path -Filter '*.db' -File -Force -ErrorAction SilentlyContinue |
+    Sort-Object Length -Descending)
+  if ($db.Count) { return [long]$db[0].Length }
+  return [long]0
+}
+
 function Install-Link([string]$local, [string]$target, [bool]$LocalWins) {
   if (Test-Junction $local) {
     if (@((Get-Item -LiteralPath $local -Force).Target) -contains $target) { return }
     Remove-Junction $local
   } elseif (Test-Path -LiteralPath $local) {
     if ($LocalWins -and (Test-Path -LiteralPath $target)) {
-      $aside = "$target.linux-$Stamp"
-      Move-Item -LiteralPath $target -Destination $aside
-      Say "set aside the NixOS copy of $target as $aside"
+      # Both hold a database. A machine set up after a reset has a new, nearly
+      # empty one here and the real memory in the store (restored from Drive):
+      # the fuller database is kept in use, the other is set aside, never deleted.
+      if ((Get-DatabaseSize $target) -gt (Get-DatabaseSize $local)) {
+        $aside = "$local.fresh-$Stamp"
+        Move-Item -LiteralPath $local -Destination $aside
+        Say "the store's copy of $target has more in it; kept this user's $local as $aside"
+      } else {
+        $aside = "$target.linux-$Stamp"
+        Move-Item -LiteralPath $target -Destination $aside
+        Say "set aside the store's copy of $target as $aside"
+      }
     }
-    Move-Merge $local $target
+    if (Test-Path -LiteralPath $local) { Move-Merge $local $target }
   }
   New-Item -ItemType Directory -Force -Path $target | Out-Null
   New-Item -ItemType Junction -Path $local -Target $target | Out-Null
@@ -248,6 +267,11 @@ if ($Uninstall) {
   Stop-ClaudeMemWorker
   foreach ($l in $Links) { Uninstall-Link $l.Local $l.Target }
   Say 'done. The shared store was not touched.'
+  return
+}
+
+if ($LinksOnly) {
+  foreach ($l in $Links) { Install-Link $l.Local $l.Target $l.LocalWins }
   return
 }
 

@@ -1,4 +1,4 @@
-{localConfig, ...}: {
+{...}: {
   # Shares Claude Code sessions, auto-memory, skills, agents and plugin
   # settings with the Windows install on the dual-boot NTFS drives.
   # Windows side: run <sharedDir>\_sync\bootstrap.ps1 once (copied there below).
@@ -18,10 +18,7 @@
       (builtins.filter (d: builtins.match "[A-Z]_Drive" d.name != null)
         config.myConfig.storage.dataDrives);
 
-    manifest = pkgs.writeText "shared-tools.json" (builtins.toJSON (
-      lib.recursiveUpdate (builtins.fromJSON (builtins.readFile ./shared.json))
-        (builtins.fromJSON ((localConfig.claude_sync or {}).manifest_overrides_json or "{}"))
-    ));
+    manifest = ./shared.json;
 
     # Linux-side tool. claude-shared wraps it with this machine's paths.
     claude-shared-unwrapped = pkgs.writers.writePython3Bin "claude-shared-unwrapped" {
@@ -71,20 +68,40 @@
     '';
 
     # headroom-ai isn't in nixpkgs. Pinned to the version Windows runs
-    # (uv tool install "headroom-ai[all]"); uv caches it after the first run.
-    # CPU torch: the default CUDA build drags in ~10GB of nvidia wheels for
-    # small compressor models. --exclude-newer freezes transitive deps so uvx
-    # stops re-resolving onto new torch/nvidia releases and re-downloading.
+    # (uv tool install "headroom-ai[all]").
+    # Installed once at switch time (home.activation.headroomInstall) into a
+    # persistent uv tool venv, NOT run via uvx: uvx rebuilds from uv's cache,
+    # and every uv upgrade in nixpkgs bumps the cache layout (wheels-v7 -> v8
+    # ...), so each nixpkgs bump re-downloaded ~2 GB on first `headroom` run.
+    # The tool venv uses a uv-managed Python, so it survives uv upgrades and
+    # nix garbage collection.
     headroomSpec = "headroom-ai[all]==0.39.1";
-    headroomExcludeNewer = "2026-10-30T00:00:00Z";
+    headroomToolDir = "${home}/.local/share/uv/tools/headroom-ai";
+    headroomStamp = "${headroomToolDir}/.nix-spec";
+    headroomInstall = pkgs.writeShellScript "headroom-install" ''
+      set -u
+      if [ "$(cat ${lib.escapeShellArg headroomStamp} 2>/dev/null)" = ${lib.escapeShellArg headroomSpec} ] \
+        && [ -x ${lib.escapeShellArg "${headroomToolDir}/bin/headroom"} ]; then
+        exit 0
+      fi
+      echo "headroom: installing ${headroomSpec} (one-time download)..."
+      if ${pkgs.uv}/bin/uv tool install --force --python 3.13 \
+          --python-preference only-managed ${lib.escapeShellArg headroomSpec}; then
+        printf '%s' ${lib.escapeShellArg headroomSpec} > ${lib.escapeShellArg headroomStamp}
+      else
+        echo "headroom: install failed (offline?); run 'headroom-install' later." >&2
+      fi
+    '';
     headroom = pkgs.symlinkJoin {
       name = "headroom";
-      paths = map (bin:
-        pkgs.writeShellScriptBin bin ''
-          exec ${pkgs.uv}/bin/uvx --python 3.13 --torch-backend cpu \
-            --exclude-newer ${headroomExcludeNewer} \
-            --from ${lib.escapeShellArg headroomSpec} ${bin} "$@"
-        '') ["headroom" "headroom-cache-ttl"];
+      paths =
+        [(pkgs.writeShellScriptBin "headroom-install" ''exec ${headroomInstall} "$@"'')]
+        ++ map (bin:
+          pkgs.writeShellScriptBin bin ''
+            tool=${lib.escapeShellArg "${headroomToolDir}/bin/${bin}"}
+            [ -x "$tool" ] || ${headroomInstall}
+            exec "$tool" "$@"
+          '') ["headroom" "headroom-cache-ttl"];
     };
 
     backupDir = "${home}/.local/state/claude-shared/backups";
@@ -124,8 +141,8 @@
       enable = lib.mkEnableOption "sharing Claude Code state with Windows" // {default = true;};
       sharedDir = lib.mkOption {
         type = lib.types.str;
-        default = (localConfig.claude_sync or {}).shared_dir or "/mnt/shared/.claude-shared";
-        description = "Shared store on a drive also accessible from Windows.";
+        default = "/mnt/E_Drive/.claude-shared";
+        description = "Shared store on an NTFS drive Windows also sees (E:\\.claude-shared).";
       };
       backupDays = lib.mkOption {
         type = lib.types.int;
@@ -136,7 +153,8 @@
 
     config = lib.mkIf cfg.enable {
       home-manager.users.${username} = {lib, ...}: {
-        home.packages = [claudeWrapper claude-shared claude-sandbox skill-update headroom];
+        # rclone: SessionEnd Drive backup (agent-sync/transport/drive_sync.py).
+        home.packages = [claudeWrapper claude-shared claude-sandbox skill-update headroom pkgs.rclone];
 
         # ~/.claude-mem/settings.json is shared with Windows, which writes its
         # own absolute C:\ paths into it. Linux reads those as relative names
@@ -152,6 +170,11 @@
         home.activation.codegraphMcpSetup = lib.hm.dag.entryAfter ["writeBoundary"] ''
           mkdir -p "${home}/.claude"
           ${mergeClaudeSettings} "${home}/.claude/settings.json"
+        '';
+
+        # Pinned headroom install happens here, during switch, not on first use.
+        home.activation.headroomInstall = lib.hm.dag.entryAfter ["writeBoundary"] ''
+          ${headroomInstall} || true
         '';
 
         home.activation.claudeSharedSync = lib.hm.dag.entryAfter ["writeBoundary" "codegraphMcpSetup"] ''
@@ -188,6 +211,23 @@
           Install.WantedBy = ["default.target"];
         };
 
+        # At logon: bring in what Windows (or another user) pushed before any
+        # agent starts, so the memory DB is current. Same as Windows'
+        # `agentsync autostart on`. Skipped until `agentsync setup` wrote drive.json.
+        systemd.user.services.agentsync-logon-pull = {
+          Unit = {
+            Description = "AgentSync: pull shared state from Google Drive";
+            After = ["network-online.target"];
+            ConditionPathExists = "%h/.local/state/agentsync/drive.json";
+          };
+          Service = {
+            Type = "oneshot";
+            Environment = "PATH=${lib.makeBinPath [pkgs.rclone pkgs.python3 pkgs.coreutils]}";
+            ExecStart = "${pkgs.python3}/bin/python3 ${cfg.sharedDir}/agent-sync/transport/drive_sync.py pull --config %h/.local/state/agentsync/drive.json --log %h/.local/state/agentsync/drive-pull.log --min-interval 900";
+          };
+          Install.WantedBy = ["default.target"];
+        };
+
         # Daily hardlinked snapshots: covers a bad delete through a Windows junction.
         systemd.user.services.claude-shared-backup = {
           Unit.Description = "Snapshot the shared Claude Code store";
@@ -212,26 +252,6 @@
         };
         systemd.user.timers.claude-shared-backup = {
           Unit.Description = "Daily snapshot of the shared Claude Code store";
-          Timer = {
-            OnCalendar = "daily";
-            Persistent = true;
-          };
-          Install.WantedBy = ["timers.target"];
-        };
-
-        # uv never evicts on its own; drop archives no cached env references.
-        # A running uvx (headroom, serena) holds the cache lock, so this only
-        # succeeds when Claude is closed; Persistent catches up at next login.
-        systemd.user.services.uv-cache-prune = {
-          Unit.Description = "Prune unused uv cache entries";
-          Service = {
-            Type = "oneshot";
-            Environment = "UV_LOCK_TIMEOUT=30";
-            ExecStart = "-${pkgs.uv}/bin/uv cache prune";
-          };
-        };
-        systemd.user.timers.uv-cache-prune = {
-          Unit.Description = "Daily uv cache prune";
           Timer = {
             OnCalendar = "daily";
             Persistent = true;

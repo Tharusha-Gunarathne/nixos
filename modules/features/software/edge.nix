@@ -10,6 +10,8 @@
       "--enable-features=TouchpadOverscrollHistoryNavigation,UseOzonePlatform"
       "--disable-features=WaylandLinuxDrmSyncobjKMS"
       "--ozone-platform=wayland"
+      # Wayland + NVIDIA renders 10-bit video (AV1/HEVC Main10) as black frames otherwise.
+      "--disable-gpu-memory-buffer-video-frames"
     ];
     edgeFlags = lib.concatStringsSep " " edgeArgs;
     browserMimeHandlers = [

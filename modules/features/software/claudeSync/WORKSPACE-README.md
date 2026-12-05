@@ -1,35 +1,25 @@
-# AgentSync private shared store
+# AgentSync store
 
-This directory holds the shared runtime data for **Claude and Codex**.
-Its historical `.claude-shared` name is retained so existing Linux links,
-Windows junctions and installed hooks continue working.
+This folder is an AgentSync **store**: the private runtime data that Claude
+Code and Codex share, plus the project that maintains it.
 
-**Source, setup instructions and maintenance:** [agent-sync/README.md](agent-sync/README.md).
-
-After a source-layout update, close both agents and apply the new bootstrap
-described in that guide. Compatibility deployment refuses active reservations;
-leave them intact and let the owning session finish.
+**Start here:** [agent-sync/README.md](agent-sync/README.md) — how it works,
+install, daily use. All other guides: [agent-sync/docs/](agent-sync/docs/README.md).
 
 | Location | Purpose | Put in Git? |
 |---|---|---|
-| `agent-sync/` | Maintained source, tests and documentation | Yes, after source checks |
-| `_sync/` | Compatibility launchers, registry, archives and generated state | No |
-| `projects/`, `file-history/` | Private native conversations and history | No |
+| `agent-sync/` | Source, tests and every document | Yes (its own repo) |
+| `_sync/` | Generated scripts, install registry, per-user state, logs, Codex data | No |
+| `projects/`, `file-history/` | Claude conversations and edit history | No |
 | `claude-mem/` | Memory database, logs and worker state | No |
-| `skills/`, `agents/`, `commands/`, `plans/` | Existing installed capabilities and runtime content | No |
-| `_sync/backups/`, old memory snapshots | Private recovery data | No |
+| `skills/`, `agents/`, `commands/`, `plans/` | Installed capabilities and content | No |
+| `CLAUDE.md`, `AGENTS.md`, this file | Generated from `agent-sync/` | Sources only |
 
-Use `claude`, `codex` or `codex resume` in a project after bootstrap and a fresh
-terminal. Claude and one Codex session may run in different projects. Exit the
-current agent before switching within the same project.
+`~/.claude` and `~/.codex` link into this folder. Google Drive carries its
+contents to the other OS and users.
 
-Headroom uses the coordinated `hcodex` shortcut, not plain `headroom wrap codex`.
-The same claude-mem storage is configured for both agents; actual Codex capture
-and cross-agent recall still require verification.
+Do not delete junctions recursively, restore databases over running apps, or
+upload this folder by hand. Change code and documents only in `agent-sync/`,
+then run `python agent-sync/tools/install_compat.py`.
 
-Do not delete junctions recursively, rename this store, restore databases over
-running applications or upload its contents. Only `agent-sync/` is the GitHub
-source project. The root `.gitignore` excludes runtime data as a second guard.
-
-This overview is maintained at `agent-sync/docs/workspace.md` and deployed by
-the compatibility installer. The exported Nix module also ships a copy on rebuild.
+This file is generated from `agent-sync/docs/workspace.md`.
