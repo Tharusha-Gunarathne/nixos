@@ -17,7 +17,7 @@ Press `Mod+Alt+/` for Umbriel's raw list of every active bind.
 
 | Keys | Does | Use it when |
 | --- | --- | --- |
-| `Mod` (tap alone) | Vicinae launcher | Opening any app, calculator, search |
+| `Mod` `Mod` (double-tap) | Vicinae launcher | Opening any app, calculator, search |
 | `Mod+B` | Noctalia launcher | You want Noctalia's launcher instead |
 | `Mod+D` then `e` | Luciole file manager | Browsing files |
 | `Mod+D` then `v` / `b` / `f` / `l` | VS Code / Edge / Ferdium / Lotion | Opening your daily apps in two keystrokes |

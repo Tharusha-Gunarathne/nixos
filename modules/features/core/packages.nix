@@ -83,6 +83,7 @@
         planify
         varia
         virtualbox
+        varia
 
         # System management
         mission-center

@@ -212,7 +212,8 @@ numlock_toggle = true
 
 # Applications and session
 "Mod+Return" = { action = "spawn kitty", repeat = false }
-"Mod" = "spawn vicinae toggle"
+# Double-tap Super: see umbriel-super-double-tap in umbriel.nix.
+"Mod" = "spawn umbriel-super-double-tap"
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }

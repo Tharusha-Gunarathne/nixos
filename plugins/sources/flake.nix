@@ -39,13 +39,6 @@
         hash = "sha256-Qq+0hvSMJOmOhzqZet0SOi3N3PMCGd+GvlMArF7t8n0=";
       };
 
-      # rEFInd themes - CRITICAL
-      refindRegularDark = {
-        owner = "m3h3d1ha2an";
-        repo = "refind-regular-dark";
-        rev = "2683ab842c19bd334331276a48a2029f55267cd1";
-        hash = "sha256-GrTrFy+PmEh6M3hQgAJWJfnqjiwOgHGkvQatB9P1wds=";
-      };
 
       # pam_fprintd fork that prompts for the password while listening on
       # the fingerprint reader (fingerprint.nix, sudo only). Audited at

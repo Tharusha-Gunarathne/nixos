@@ -84,7 +84,7 @@ Review these files against your hardware and existing NixOS configuration:
 
 - [Host hardware](modules/hosts/nixos/hardware.nix): filesystem types, mounts, initrd modules, Intel microcode, and virtualization support. Compare with a hardware configuration generated for your own machine; this repository uses a flake module wrapper, so do not blindly replace it with an ordinary generated file.
 - [Graphics](modules/features/hardware/graphics.nix): NVIDIA driver and PRIME offload. Machines with different GPUs need corresponding changes here, beyond editing PCI IDs.
-- [Boot](modules/features/hardware/boot.nix): systemd-boot plus custom rEFInd installation and EFI registration. Review these writes to `/boot` before activation.
+- [Boot](modules/features/hardware/boot.nix): Limine boot menu with NixOS generations and a Windows chainload entry (set `storage.windows_esp_partuuid` in `.env.local`).
 - [Power](modules/features/hardware/power.nix): machine-specific undervolting and power limits. For another machine, set `myConfig.isUnderVoltEnabled = false;` in the host module before applying.
 - [Swap](modules/features/hardware/swap.nix): a 25 GiB swapfile at `/var/lib/swapfile`.
 - [Enabled features](modules/hosts/nixos/configuration.nix): remove imports for applications or services you do not want. Review networking and shared-directory workflows as well.
