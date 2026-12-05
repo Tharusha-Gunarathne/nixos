@@ -5,7 +5,6 @@ local M = {}
 
 local STATIC = {
   pad = 16, gap = 10,
-  cardFill = "surface_container", cardBorder = "outline_variant",
   fg = "on_surface", dim = "on_surface_variant", danger = "error",
 }
 
@@ -22,11 +21,48 @@ local function config(key)
   return n and n.getConfig and n.getConfig(key) or nil
 end
 
--- accent and radius are per-widget settings (accent_color, corner_radius),
--- read live so a change in the widget's settings applies on the next render.
+-- Apply an opacity (0-1) to a colour: a palette role becomes "role/alpha"
+-- (resolved live by the shell), hex gains or scales its alpha byte.
+function M.withAlpha(colour: string, alpha: number): string
+  local a = math.clamp(alpha, 0, 1)
+  if a >= 1 then return colour end
+  if string.sub(colour, 1, 1) == "#" then
+    local base, prior = colour, 1
+    if #colour == 9 then
+      base = string.sub(colour, 1, 7)
+      prior = (tonumber(string.sub(colour, 8, 9), 16) or 255) / 255
+    end
+    return base .. string.format("%02x", math.floor(a * prior * 255 + 0.5))
+  end
+  local role, prior = string.match(colour, "^([^/]+)/([%d%.]+)$")
+  if role then
+    return role .. string.format("/%.2f", a * (tonumber(prior) or 1))
+  end
+  return colour .. string.format("/%.2f", a)
+end
+
+local function cardColor()
+  local c = config("card_color")
+  return (type(c) == "string" and c ~= "") and c or "surface_container"
+end
+
+local function cardAlpha()
+  local o = tonumber(config("card_opacity"))
+  return o and math.clamp(o, 0, 100) / 100 or 1
+end
+
+-- accent, radius and the card colour/opacity are per-widget settings
+-- (accent_color, corner_radius, card_color, card_opacity), read live so a
+-- change in the widget's settings applies on the next render.
 M.TOKENS = setmetatable({}, {
   __index = function(_, k)
-    if k == "accent" then
+    if k == "cardColor" then
+      return cardColor()
+    elseif k == "cardFill" then
+      return M.withAlpha(cardColor(), cardAlpha())
+    elseif k == "cardBorder" then
+      return M.withAlpha("outline_variant", cardAlpha())
+    elseif k == "accent" then
       local c = config("accent_color")
       return (type(c) == "string" and c ~= "") and c or "primary"
     elseif k == "radius" then

@@ -6,7 +6,11 @@ local style = require("./lib/style.luau")
 
 local meta = nil
 local frame = 0
-local REST_SECONDS = 30   -- pause between loops so the pet costs nothing most of the time
+-- Pause between loops (rest_seconds setting): idle ticks once a second.
+local function restSeconds()
+  local r = tonumber(noctalia.getConfig("rest_seconds"))
+  return r and math.clamp(r, 0, 120) or 3
+end
 local restUntil = 0
 
 local function loadMeta()
@@ -29,8 +33,9 @@ function update()
     noctalia.setUpdateInterval(1000)
   else
     frame = (frame + 1) % info.frames
-    if frame == 0 then restUntil = os.time() + REST_SECONDS end
-    noctalia.setUpdateInterval(frame == 0 and 1000 or info.ms)
+    local rest = restSeconds()
+    if frame == 0 and rest > 0 then restUntil = os.time() + rest end
+    noctalia.setUpdateInterval((frame == 0 and rest > 0) and 1000 or info.ms)
   end
   local img = ui.image({ key = "pet", path = noctalia.pluginDir() .. "/pets/" .. pet .. "/" .. frame .. ".png",
     width = info.width, height = info.height, fit = "contain" })

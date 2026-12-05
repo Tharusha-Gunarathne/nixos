@@ -12,7 +12,7 @@ function update()
     render.image({ key = "face", kind = "analog", size = SIZE,
       hour = tonumber(noctalia.formatTime("%H", now)) or 0,
       minute = tonumber(noctalia.formatTime("%M", now)) or 0,
-      colours = { face = style.TOKENS.cardFill, ticks = style.TOKENS.dim,
+      colours = { face = style.TOKENS.cardColor, ticks = style.TOKENS.dim,
         hands = style.TOKENS.fg, accent = style.TOKENS.accent },
     }, function() update() end),
   }))

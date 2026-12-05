@@ -29,6 +29,22 @@ min = 0
 max = 60
 
 [[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
+[[desktop_widget.setting]]
 key = "poll_seconds"
 type = "int"
 label_key = "settings.poll_seconds.label"
@@ -56,6 +72,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "refresh_minutes"
@@ -94,6 +126,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "show_gpu"
@@ -148,6 +196,22 @@ min = 0
 max = 60
 
 [[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
+[[desktop_widget.setting]]
 key = "use_24h"
 type = "bool"
 label_key = "settings.use_24h.label"
@@ -157,6 +221,13 @@ default = true
 [[desktop_widget]]
 id = "clock-analog"
 entry = "widgets/clock_analog.luau"
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
 
 [[desktop_widget.setting]]
 key = "accent_color"
@@ -185,6 +256,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "weather"
 entry = "widgets/weather.luau"
@@ -204,6 +291,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget]]
 id = "media"
@@ -225,6 +328,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "photo"
 entry = "widgets/photo.luau"
@@ -244,6 +363,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "image_path"
@@ -273,6 +408,22 @@ min = 0
 max = 60
 
 [[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
+[[desktop_widget.setting]]
 key = "text"
 type = "string"
 label_key = "settings.text.label"
@@ -298,6 +449,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "use_24h"
@@ -326,6 +493,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "progress"
 entry = "widgets/progress.luau"
@@ -346,6 +529,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "pomodoro"
 entry = "widgets/pomodoro.luau"
@@ -365,6 +564,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "focus_minutes"
@@ -404,6 +619,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "visualizer"
 entry = "widgets/visualizer.luau"
@@ -424,6 +655,22 @@ default = 24
 min = 0
 max = 60
 
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
 [[desktop_widget]]
 id = "glyph"
 entry = "widgets/glyph.luau"
@@ -443,6 +690,22 @@ description_key = "settings.corner_radius.description"
 default = 24
 min = 0
 max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
 
 [[desktop_widget.setting]]
 key = "lights"
@@ -503,6 +766,22 @@ min = 0
 max = 60
 
 [[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
+[[desktop_widget.setting]]
 key = "animal"
 type = "select"
 label_key = "settings.animal.label"
@@ -516,11 +795,67 @@ options = [
 ]
 
 [[desktop_widget.setting]]
+key = "rest_seconds"
+type = "int"
+label_key = "settings.rest_seconds.label"
+description_key = "settings.rest_seconds.description"
+default = 3
+min = 0
+max = 120
+
+[[desktop_widget.setting]]
 key = "card"
 type = "bool"
 label_key = "settings.card.label"
 description_key = "settings.card.description"
 default = false
+
+[[desktop_widget]]
+id = "calendar"
+entry = "widgets/calendar.luau"
+
+[[desktop_widget.setting]]
+key = "accent_color"
+type = "color"
+label_key = "settings.accent_color.label"
+description_key = "settings.accent_color.description"
+default = "primary"
+
+[[desktop_widget.setting]]
+key = "corner_radius"
+type = "int"
+label_key = "settings.corner_radius.label"
+description_key = "settings.corner_radius.description"
+default = 24
+min = 0
+max = 60
+
+[[desktop_widget.setting]]
+key = "card_color"
+type = "color"
+label_key = "settings.card_color.label"
+description_key = "settings.card_color.description"
+default = "surface_container"
+
+[[desktop_widget.setting]]
+key = "card_opacity"
+type = "int"
+label_key = "settings.card_opacity.label"
+description_key = "settings.card_opacity.description"
+default = 100
+min = 0
+max = 100
+
+[[desktop_widget.setting]]
+key = "week_start"
+type = "select"
+label_key = "settings.week_start.label"
+description_key = "settings.week_start.description"
+default = "monday"
+options = [
+  { value = "monday", label_key = "settings.week_start.options.monday" },
+  { value = "sunday", label_key = "settings.week_start.options.sunday" },
+]
 
 # Hidden bar entry: relays the audio spectrum (bar widgets only) to the
 # Glyph and Visualizer desktop widgets. Add it to the end of a bar once.

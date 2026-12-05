@@ -72,7 +72,27 @@
     },
     "corner_radius": {
       "label": "Corner radius",
-      "description": "Roundness of the background card in pixels"
+      "description": "Roundness of the widget card in pixels"
+    },
+    "card_color": {
+      "label": "Card colour",
+      "description": "Fill of the widget's own card; a theme colour follows the wallpaper"
+    },
+    "card_opacity": {
+      "label": "Card opacity (%)",
+      "description": "0 is a fully see-through card, 100 is solid"
+    },
+    "rest_seconds": {
+      "label": "Rest between loops (seconds)",
+      "description": "Pause after each animation loop; 0 animates continuously"
+    },
+    "week_start": {
+      "label": "Week starts on",
+      "description": "First column of the month grid",
+      "options": {
+        "monday": "Monday",
+        "sunday": "Sunday"
+      }
     }
   }
 }
