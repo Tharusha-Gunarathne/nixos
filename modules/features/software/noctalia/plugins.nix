@@ -54,13 +54,16 @@
       rev = "156f19ab9f4e499d341475bbf891985e0d5d865a";
       hash = "sha256-6fSKOXwqPY6RD6helHJ1NlmYlOKFMTXHLsmOAWz6h7E=";
     };
+    nothingPython = pkgs.python3.withPackages (ps: [ps.pillow]);
     nothingWidgets = pkgs.runCommand "noctalia-nothing-widgets" {} ''
       cp -r --no-preserve=mode ${./local-plugins/_nothing-widgets} $out
+      ${nothingPython}/bin/python3 -I ${./local-plugins/_nothing-widgets/tools/split_sheets.py} \
+        ${nothingKdeTheme}/widgets/packages/pet/contents/sprites $out/pets
       rm -rf $out/tests $out/tools
       mkdir -p $out/fonts
       cp ${nothingKdeTheme}/widgets/shared/fonts/* $out/fonts/
       find $out -name '*.luau' -exec sed -i \
-        -e 's|@python@|${pkgs.python3.withPackages (ps: [ps.pillow])}/bin/python3|g' \
+        -e 's|@python@|${nothingPython}/bin/python3|g' \
         -e 's|@envfile@|${config.myConfig.repoRoot}/.env.local|g' {} +
     '';
 

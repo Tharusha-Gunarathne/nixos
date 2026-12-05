@@ -43,6 +43,28 @@
     "lights": {
       "label": "Lights",
       "description": "Number of glyph light strips"
+    },
+    "mode": {
+      "label": "Show",
+      "description": "Clock or smiley on the matrix",
+      "options": {
+        "clock": "Clock",
+        "smiley": "Smiley"
+      }
+    },
+    "animal": {
+      "label": "Pet",
+      "description": "Which pet peeks over the edge",
+      "options": {
+        "cat": "Cat",
+        "dog": "Dog",
+        "hamster": "Hamster",
+        "robo": "Robot"
+      }
+    },
+    "card": {
+      "label": "Card",
+      "description": "Draw the pet on a card instead of bare on the desktop"
     }
   }
 }

@@ -71,13 +71,15 @@ widget_order = [
     "desktop-widget-0000000000000010",
     "desktop-widget-0000000000000014",
     "desktop-widget-0000000000000015",
-    "desktop-widget-0000000000000016",
-    "desktop-widget-0000000000000017",
-    "desktop-widget-0000000000000018",
     "desktop-widget-0000000000000019",
     "desktop-widget-0000000000000020",
     "desktop-widget-0000000000000021",
-    "desktop-widget-0000000000000022"
+    "desktop-widget-0000000000000022",
+    "desktop-widget-0000000000000024",
+    "desktop-widget-0000000000000016",
+    "desktop-widget-0000000000000017",
+    "desktop-widget-0000000000000018",
+    "desktop-widget-0000000000000023"
 ]
 
     [desktop_widgets.grid]
@@ -375,6 +377,34 @@ widget_order = [
     type = "REDACTED-USERNAME/nothing-widgets:glyph"
 
         [desktop_widgets.widget.desktop-widget-0000000000000022.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000023]
+    box_height = 240.0
+    box_width = 240.0
+    cx = 1250.0
+    cy = 520.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:glyphmatrix"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000023.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000024]
+    box_height = 150.0
+    box_width = 220.0
+    cx = 1480.0
+    cy = 500.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:pet"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000024.settings]
         background = false
 
 [dock]

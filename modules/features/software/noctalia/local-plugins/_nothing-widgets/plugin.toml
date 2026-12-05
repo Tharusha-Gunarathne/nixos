@@ -183,6 +183,52 @@ default = 4
 min = 1
 max = 6
 
+[[desktop_widget]]
+id = "glyphmatrix"
+entry = "widgets/glyphmatrix.luau"
+
+[[desktop_widget.setting]]
+key = "mode"
+type = "select"
+label_key = "settings.mode.label"
+description_key = "settings.mode.description"
+default = "clock"
+options = [
+  { value = "clock", label_key = "settings.mode.options.clock" },
+  { value = "smiley", label_key = "settings.mode.options.smiley" },
+]
+
+[[desktop_widget.setting]]
+key = "use_24h"
+type = "bool"
+label_key = "settings.use_24h.label"
+description_key = "settings.use_24h.description"
+default = true
+
+[[desktop_widget]]
+id = "pet"
+entry = "widgets/pet.luau"
+
+[[desktop_widget.setting]]
+key = "animal"
+type = "select"
+label_key = "settings.animal.label"
+description_key = "settings.animal.description"
+default = "cat"
+options = [
+  { value = "cat", label_key = "settings.animal.options.cat" },
+  { value = "dog", label_key = "settings.animal.options.dog" },
+  { value = "hamster", label_key = "settings.animal.options.hamster" },
+  { value = "robo", label_key = "settings.animal.options.robo" },
+]
+
+[[desktop_widget.setting]]
+key = "card"
+type = "bool"
+label_key = "settings.card.label"
+description_key = "settings.card.description"
+default = false
+
 # Hidden bar entry: relays the audio spectrum (bar widgets only) to the
 # Glyph and Visualizer desktop widgets. Add it to the end of a bar once.
 [[widget]]
