@@ -1,0 +1,5 @@
+/org/freedesktop/UPower/devices/battery_BAT1
+/org/freedesktop/UPower/devices/line_power_ACAD
+/org/freedesktop/UPower/devices/headset_dev_AA_BB_CC_DD_EE_01
+/org/freedesktop/UPower/devices/mouse_dev_AA_BB_CC_DD_EE_02
+/org/freedesktop/UPower/devices/DisplayDevice

@@ -13,7 +13,9 @@
     };
 
     # Third Party Plugins
-    niri-flake.url = "github:sodiboo/niri-flake";
+    # No nixpkgs follows: keeps the noctalia.cachix.org binaries matching.
+    umbriel.url = "github:noctalia-dev/umbriel";
+    luciole.url = "github:noctalia-dev/luciole";
     noctalia.url = "path:./plugins/noctalia";
     vicinae.url = "path:./plugins/vicinae";
     sources.url = "path:./plugins/sources";

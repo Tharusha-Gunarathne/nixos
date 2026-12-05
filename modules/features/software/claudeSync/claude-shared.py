@@ -36,6 +36,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -59,10 +60,85 @@ KINDS = ("plugin", "marketplace", "mcp", "skill")
 MASS_REMOVAL = 10
 # Removed shared skills stay in _sync/trash this long.
 TRASH_DAYS = 30
+# Claude-managed per account; never a user skill, even if shared.json is unreadable.
+ALWAYS_EXCLUDE = {"synced"}
+# Codex MCP settings with no Claude equivalent in ~/.claude.json: such a server stays Codex-only.
+CODEX_ONLY_MCP_KEYS = {"bearer_token_env_var", "http_headers", "env_http_headers", "env_vars", "cwd"}
+# More shared servers than this missing from Codex at once looks like a reset config, not uninstalls.
+CODEX_MASS_REMOVAL = 3
+
+
+def codex_mcp_args(spec, plugin_root):
+    """`codex mcp add <name>` arguments for a Claude plugin's MCP server, or
+    None when Codex can't express it. ${CLAUDE_PLUGIN_ROOT} becomes the
+    plugin folder; the only header carried over is "Authorization: Bearer
+    ${VAR}" (as --bearer-token-env-var, so no secret is ever written)."""
+    if not isinstance(spec, dict):
+        return None
+
+    def resolve(text):
+        text = str(text).replace("${CLAUDE_PLUGIN_ROOT}", str(plugin_root))
+        return None if "${" in text else text
+    if spec.get("url"):
+        url = resolve(spec["url"])
+        headers = spec.get("headers") or {}
+        if url is None or set(headers) - {"Authorization"}:
+            return None
+        args = ["--url", url]
+        if headers:
+            match = re.fullmatch(r"Bearer \$\{([A-Za-z_][A-Za-z0-9_]*)\}", str(headers["Authorization"]).strip())
+            if not match:
+                return None
+            args += ["--bearer-token-env-var", match.group(1)]
+        return args
+    if spec.get("command"):
+        argv = [resolve(spec["command"]), *(resolve(a) for a in spec.get("args", []))]
+        env = [(k, resolve(v)) for k, v in (spec.get("env") or {}).items()]
+        if None in argv or any(v is None for _, v in env):
+            return None
+        return [arg for k, v in env for arg in ("--env", f"{k}={v}")] + ["--", *argv]
+    return None
+
+
+# Set on Windows: hook stderr is invisible there, so log to _sync/hook-windows.log.
+LOG_FILE = None
 
 
 def log(msg):
+    if LOG_FILE:
+        try:
+            with open(LOG_FILE, "a", encoding="utf-8") as fh:
+                fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} {msg}\n")
+            return
+        except OSError:
+            pass
     print(f"claude-shared: {msg}", file=sys.stderr)
+
+
+def robocopy(src, dst, *flags):
+    """robocopy without following junctions; exit codes >= 8 mean failure."""
+    return subprocess.run(["robocopy", str(src), str(dst), *flags, "/XJ", "/R:1", "/W:1",
+                           "/NFL", "/NDL", "/NJH", "/NJS", "/NP"], capture_output=True).returncode
+
+
+def remove_tree(path):
+    # rmdir /s removes junctions inside without following them.
+    if os.name == "nt":
+        subprocess.run(["cmd", "/d", "/c", "rmdir", "/s", "/q", str(path)], capture_output=True)
+    else:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+def detached():
+    """Popen kwargs for a child that outlives this hook, with no console window."""
+    if os.name == "nt":
+        return {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
+    return {"start_new_session": True}
+
+
+def is_link(path):
+    """A symlink, or a Windows junction."""
+    return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
 
 
 def sharing_off(claude_dir):
@@ -163,9 +239,41 @@ def read_json_or_none(path, key=None):
 
 
 def write_json(path, data):
-    tmp = Path(str(path) + ".tmp")
-    tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    """Replace path in one step. A private temp name per writer, flushed to
+    disk first: a run killed half way (window closed, power cut) leaves the
+    old file whole, and two hooks never write the same temp file."""
+    tmp = Path(f"{path}.tmp-{os.getpid()}-{os.urandom(4).hex()}")
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def ignore_interrupts():
+    """Hooks run while the user quits: Ctrl+C (pressed twice to leave), /quit
+    and Ctrl+Break reach the hook too, because it shares the terminal. A hook
+    must finish, so it ignores them. Windows: also SetConsoleCtrlHandler, which
+    the console honours for Ctrl+C even where Python's handler is not reached.
+    Background children (Drive push, plugin installs) are detached already."""
+    for name in ("SIGINT", "SIGBREAK"):
+        number = getattr(signal, name, None)
+        if number is not None:
+            try:
+                signal.signal(number, signal.SIG_IGN)
+            except (ValueError, OSError):
+                pass
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleCtrlHandler(None, True)
+        except (AttributeError, OSError):
+            pass
 
 
 def session_cwd(project_dir):
@@ -200,9 +308,14 @@ class Shared:
         self.manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
         self.hook_command = args.hook_command
         self.skill_updater = args.skill_updater
-        self.who = f"linux:{getpass.getuser()}"
+        # "linux" or "windows": the registry/state key for this side.
+        self.os = args.os
+        user = os.environ.get("USERNAME") if self.os == "windows" else None
+        self.who = f"{self.os}:{user or getpass.getuser()}"
         stamp = time.strftime("%Y%m%d-%H%M%S")
         self.backup = self.claude / "backups" / f"pre-shared-{stamp}"
+        # Lines main() adds to the session's context after a SessionStart hook.
+        self.notices = []
 
     # ── path translation ────────────────────────────────────────────────
     def mount_of(self, path):
@@ -241,7 +354,7 @@ class Shared:
             return False
         return True
 
-    def archive(self, path, label):
+    def stash(self, path, label):
         """Park whatever merge_move could not place, instead of deleting it."""
         if path.is_dir() and not any(path.iterdir()):
             path.rmdir()
@@ -264,7 +377,7 @@ class Shared:
             log(f"skipping {local}: used in the last {QUIET_SECONDS // 60} min")
             return
         merge_move(local, target)
-        self.archive(local, label)
+        self.stash(local, label)
         self.link(local, target)
         log(f"shared {local} -> {target}")
 
@@ -294,10 +407,12 @@ class Shared:
                 data[key] = value
         if self.hook_command:
             # Runs however claude is launched (headroom wrap, IDE, desktop).
-            starts = data.setdefault("hooks", {}).setdefault("SessionStart", [])
-            starts[:] = [g for g in starts if not any(
-                "claude-shared" in h.get("command", "") for h in g.get("hooks", []))]
-            starts.append({"hooks": [{"type": "command", "command": self.hook_command, "timeout": 30}]})
+            # SessionEnd: Drive backup (drive_push).
+            for event in ("SessionStart", "SessionEnd"):
+                groups = data.setdefault("hooks", {}).setdefault(event, [])
+                groups[:] = [g for g in groups if not any(
+                    "claude-shared" in h.get("command", "") for h in g.get("hooks", []))]
+                groups.append({"hooks": [{"type": "command", "command": self.hook_command, "timeout": 30}]})
         write_json(path, data)
 
     def merge_mcp(self):
@@ -318,16 +433,21 @@ class Shared:
     # ── plugins ─────────────────────────────────────────────────────────
     def missing(self):
         """Marketplaces and plugins wanted here (shared.json + registry) but absent."""
-        settings = self.effective_settings()
-        markets = {name: spec.get("source", {}) for name, spec in settings.get("extraKnownMarketplaces", {}).items()}
-        plugins = [p for p, on in settings.get("enabledPlugins", {}).items() if on]
+        markets, plugins = {}, []
+        if self.os == "linux":  # Windows gets shared.json settings from bootstrap.ps1
+            settings = self.effective_settings()
+            markets = {name: spec.get("source", {}) for name, spec in settings.get("extraKnownMarketplaces", {}).items()}
+            plugins = [p for p, on in settings.get("enabledPlugins", {}).items() if on]
         wanted, _removed = self.read_registry()
         for name, specs in wanted.get("marketplace", {}).items():
-            source = dict(specs.get("linux") or next(iter(specs.values())))
+            source = dict(specs.get(self.os) or next(iter(specs.values())))
             if source.get("source") == "directory":
-                source["path"] = self.from_windows(source.get("path", ""))
+                path = source.get("path", "")
+                if self.os == "linux" and WINDOWS_ABS.match(path):
+                    path = self.from_windows(path)
+                source["path"] = self.marketplace_dir(name, path)
                 if not source["path"]:
-                    continue  # lives on C:, unreachable from here
+                    continue  # its folder is on a drive or in a home this user cannot see
             markets.setdefault(name, source)
         plugins += [p for p in wanted.get("plugin", {}) if p not in plugins]
         known = read_json(self.claude / "plugins" / "known_marketplaces.json")
@@ -338,6 +458,14 @@ class Shared:
         plugins = [p for p in plugins if p not in installed and p not in recent
                    and p.split("@")[-1] in set(known) | set(markets)]
         return markets, plugins
+
+    def marketplace_dir(self, name, path):
+        """Where a folder marketplace is here: its recorded path when that
+        exists, else the copy the Drive sync keeps in the store."""
+        if path and os.path.isdir(path):
+            return path
+        kept = self.root / "marketplaces" / name
+        return str(kept) if kept.is_dir() else None
 
     def unwanted(self):
         """Plugins and marketplaces installed here that were uninstalled
@@ -360,6 +488,7 @@ class Shared:
 
     def plugins(self, claude_bin):
         """settings.json only declares plugins; Claude installs nothing by itself."""
+        claude_bin = shutil.which(claude_bin) or claude_bin  # finds claude.cmd on Windows
         markets, plugins = self.missing()
         failed = []
         gone_plugins, gone_markets = self.unwanted()
@@ -389,6 +518,7 @@ class Shared:
             log(f"{item} failed; retrying in {RETRY_SECONDS // 3600}h")
             state["failed"][item] = time.time()
         self.write_state(state)
+        self.sync_codex_mcp()
 
     # ── cross-OS install registry (_sync/registry.jsonl) ────────────────
     def registry_log(self):
@@ -444,7 +574,7 @@ class Shared:
             markets = {}
             for name, spec in known.items():
                 source = dict(spec.get("source", {})) if isinstance(spec, dict) else {}
-                if source.get("source") == "directory":
+                if self.os == "linux" and source.get("source") == "directory":
                     # Registry paths are in Windows form; Linux-only dirs can't be shared.
                     source["path"] = self.to_windows(source.get("path", ""))
                     if not source["path"]:
@@ -460,13 +590,21 @@ class Shared:
 
     def skills_here(self):
         """Skill names in ~/.claude/skills. One skill-update is swapping
-        (its folder is briefly gone) still counts as here."""
-        local_dir = self.claude / "skills"
-        if local_dir.is_symlink() or not local_dir.is_dir():
-            return None
-        exclude = set(self.manifest.get("perEntryExclude", []))
-        names = {e.name for e in local_dir.iterdir()
-                 if not e.name.startswith(".") and e.name not in exclude and (e.is_symlink() or e.is_dir())}
+        (its folder is briefly gone) still counts as here. On Windows
+        ~/.claude/skills is a junction to the shared dir, so that is read."""
+        exclude = set(self.manifest.get("perEntryExclude", [])) | ALWAYS_EXCLUDE
+        if self.os == "windows":
+            local_dir = self.root / "skills"
+            if not local_dir.is_dir():
+                return None
+            names = {e.name for e in local_dir.iterdir() if e.is_dir() and not e.name.startswith(".")
+                     and e.name not in exclude and not e.name.endswith(".materializing")}
+        else:
+            local_dir = self.claude / "skills"
+            if local_dir.is_symlink() or not local_dir.is_dir():
+                return None
+            names = {e.name for e in local_dir.iterdir()
+                     if not e.name.startswith(".") and e.name not in exclude and (e.is_symlink() or e.is_dir())}
         names |= {p.name[len("swap-"):-len(".json")] for p in (self.root / "_sync" / "tmp").glob("swap-*.json")}
         return {n: {} for n in names}
 
@@ -527,8 +665,8 @@ class Shared:
                 record[kind] = {i: spec for i, spec in here.items() if i not in stale}
         for kind, items in record.items():
             for item_id, spec in items.items():
-                if wanted.get(kind, {}).get(item_id, {}).get("linux") != spec:
-                    events.append({"at": stamp, "by": self.who, "os": "linux", "kind": kind, "id": item_id, "spec": spec})
+                if wanted.get(kind, {}).get(item_id, {}).get(self.os) != spec:
+                    events.append({"at": stamp, "by": self.who, "os": self.os, "kind": kind, "id": item_id, "spec": spec})
         # Log first: if the power goes now, the next run finishes the job.
         self.append_events(events)
         if drop_mcp:
@@ -548,10 +686,12 @@ class Shared:
 
     def remove_skill(self, name):
         local = self.claude / "skills" / name
-        if local.is_symlink():
+        if self.os == "windows":
+            pass  # ~/.claude/skills is the shared dir itself; trashing below is enough
+        elif local.is_symlink():
             local.unlink()
         elif local.is_dir():
-            self.archive(local, f"skills/{name}")
+            self.stash(local, f"skills/{name}")
         shared = find_ci(self.root / "skills", name)
         if shared.exists() and not shared.is_symlink():
             # Same drive: a rename, so a power cut leaves it in one place or the other.
@@ -562,18 +702,23 @@ class Shared:
 
     def purge_trash(self):
         cutoff = time.time() - TRASH_DAYS * 86400
-        for entry in (self.root / "_sync" / "trash" / "skills").glob("*@*"):
+        trash = self.root / "_sync" / "trash"
+        # Sessions deleted elsewhere wait in trash/sessions/<project>/ (drive_sync.set_sessions_aside).
+        for entry in [*(trash / "skills").glob("*@*"), *(trash / "sessions").glob("*/*@*")]:
             try:
                 at = time.mktime(time.strptime(entry.name.rsplit("@", 1)[1], "%Y%m%d-%H%M%S"))
             except ValueError:
                 continue
             if at < cutoff:
-                shutil.rmtree(entry, ignore_errors=True)
+                if entry.is_file() and not is_link(entry):
+                    entry.unlink()  # a session transcript
+                else:
+                    remove_tree(entry)
 
     def removals(self, mode):
         if mode:
             self.sync_removals(mode)
-            if mode == "restore":
+            if mode == "restore" and self.os == "linux":
                 self.link_shared_entries()
         held = self.read_state().get("held") or {}
         if not any(held.values()):
@@ -609,13 +754,65 @@ class Shared:
             return None
         return spec
 
+    @staticmethod
+    def windows_server(spec):
+        """A NixOS MCP entry rewritten for Windows, or None if it can't run here."""
+        if "url" in spec:
+            return spec
+        command = str(spec.get("command", ""))
+        if not command or "\\" in command or "/" in command:
+            return None
+        if any(re.match(r"^/(mnt|home|nix|run|etc)/", str(a)) for a in spec.get("args", [])) or not shutil.which(command):
+            return None
+        spec = json.loads(json.dumps(spec))
+        if command in CMD_SHIMMED:
+            spec["command"], spec["args"] = "cmd", ["/c", command] + list(spec.get("args", []))
+        return spec
+
+    def runnable(self, spec):
+        """The spec as it can start here, or None.
+
+        The registry keeps one spec per OS, not per user, and a spec may name
+        a file in the home of whoever recorded it
+        (C:\\Users\\a\\.local\\bin\\tool.exe). Such a path is looked for
+        under this user's home, then by name on PATH."""
+        if not isinstance(spec, dict):
+            return None
+        if "url" in spec:
+            return spec
+        command = str(spec.get("command", ""))
+        if not command:
+            return None
+        if "\\" not in command and "/" not in command:
+            return spec if shutil.which(command) else None
+        if os.path.exists(command):
+            return spec
+        spec = json.loads(json.dumps(spec))
+        in_home = re.match(r"^(?:[A-Za-z]:[\\/]Users[\\/][^\\/]+|/home/[^/]+)[\\/](.+)$", command)
+        if in_home:
+            mine = self.home.joinpath(*re.split(r"[\\/]", in_home.group(1)))
+            if mine.exists():
+                spec["command"] = str(mine)
+                return spec
+        name = re.sub(r"\.(exe|cmd|bat)$", "", re.split(r"[\\/]", command)[-1], flags=re.I)
+        found = shutil.which(name)
+        if not found:
+            return None
+        if self.os == "windows" and found.lower().endswith((".cmd", ".bat")):
+            spec["command"], spec["args"] = "cmd", ["/c", name] + list(spec.get("args", []))
+        else:
+            spec["command"] = name
+        return spec
+
     def import_mcp(self):
         """Add MCP servers recorded elsewhere that are missing here, when they can run here."""
         wanted = self.read_registry()[0].get("mcp", {})
         if not wanted:
             return
         path = self.home / ".claude.json"
-        data = read_json(path)
+        data = read_json_or_none(path)
+        if data is None:
+            return  # unreadable right now: never replace it with a near-empty file
         servers = data.setdefault("mcpServers", {})
         state = self.read_state()
         reported = set(state.get("mcpUnsupported", []))
@@ -623,8 +820,13 @@ class Shared:
         for name, specs in wanted.items():
             if name in servers:
                 continue
-            converted = specs.get("linux") or next(
-                (c for c in map(self.linux_server, specs.values()) if c is not None), None)
+            convert = self.windows_server if self.os == "windows" else self.linux_server
+            declared = self.manifest.get("mcpServers", {}).get(name)
+            declared = declared.get(self.os) if isinstance(declared, dict) else None
+            # What this OS runs (if it can start for this user), then what
+            # shared.json declares for this OS, then another OS's spec rewritten.
+            converted = self.runnable(specs.get(self.os)) or self.runnable(declared) or next(
+                (c for c in map(convert, specs.values()) if c is not None), None)
             if converted is None:
                 unsupported.append(name)
                 continue
@@ -634,10 +836,518 @@ class Shared:
             write_json(path, data)
             log(f"added MCP servers from the registry: {', '.join(added)}")
         for name in sorted(set(unsupported) - reported):
-            log(f"MCP server {name} can't run here; add a 'linux' entry for it in shared.json")
+            log(f"MCP server {name} can't run here; add a '{self.os}' entry for it in shared.json")
         if set(unsupported) != reported:
             state["mcpUnsupported"] = sorted(unsupported)
             self.write_state(state)
+
+    # ── Codex (CLI and desktop app share ~/.codex) ──────────────────────
+    def codex_config(self):
+        """~/.codex/config.toml parsed; None when missing or unreadable."""
+        path = self.home / ".codex" / "config.toml"
+        if not path.is_file():
+            return None
+        try:
+            import tomllib
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, ImportError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    def codex_server_specs(self):
+        """{name: spec} of Codex's MCP servers; None when unreadable."""
+        config = self.codex_config()
+        servers = None if config is None else config.get("mcp_servers", {})
+        return servers if isinstance(servers, dict) else None
+
+    def codex_servers(self):
+        """MCP server names in ~/.codex/config.toml; None when unreadable."""
+        servers = self.codex_server_specs()
+        return None if servers is None else set(servers)
+
+    @staticmethod
+    def claude_server(spec):
+        """A Codex MCP entry as Claude writes it, or None when it can't be
+        carried over as is (auth headers or env passthrough are per-agent)."""
+        if not isinstance(spec, dict) or spec.get("enabled") is False:
+            return None
+        if CODEX_ONLY_MCP_KEYS & set(spec):
+            return None
+        if spec.get("url"):
+            return {"type": "http", "url": spec["url"]}
+        if not spec.get("command"):
+            return None
+        out = {"command": spec["command"], "args": [str(a) for a in spec.get("args", [])]}
+        if spec.get("env"):
+            out["env"] = {str(k): str(v) for k, v in spec["env"].items()}
+        return out
+
+    def import_codex_mcp(self):
+        """Two-way MCP. A server only Codex has goes into ~/.claude.json, and
+        sync_removals then records it for every OS and user. A shared server
+        removed in Codex is removed in Claude, so that removal spreads too.
+        Both are then in codexMcp: removals elsewhere leave Codex as well."""
+        codex = self.codex_server_specs()
+        path = self.home / ".claude.json"
+        data = read_json_or_none(path) if path.exists() else {}
+        if codex is None or data is None:
+            return
+        servers = data.setdefault("mcpServers", {})
+        if not isinstance(servers, dict):
+            return
+        state = self.read_state()
+        ours = set(state.get("codexMcp", []))
+        seen = set((state.get("seen") or {}).get("mcp", [])) if isinstance(state.get("seen"), dict) else set()
+        removed = self.read_registry()[1].get("mcp", set())
+        changed = False
+        gone = sorted(n for n in ours if n not in codex)
+        if len(gone) > CODEX_MASS_REMOVAL:
+            if state.get("codexMcpHeld") != gone:
+                log(f"{len(gone)} shared MCP servers vanished from Codex at once; not removing them from Claude")
+                state["codexMcpHeld"] = gone
+                self.write_state(state)
+            gone = []
+        for name in gone:
+            ours.discard(name)
+            if servers.pop(name, None) is not None:
+                changed = True
+                log(f"MCP server {name} removed in Codex; removing it on every OS and user")
+        unsupported = set(state.get("codexMcpUnsupported", [])) - set(state.get("codexPluginMcp", []))
+        for name, spec in codex.items():
+            if name in servers or name in seen or name in removed or name in state.get("codexPluginMcp", []):
+                continue  # Claude has it (maybe through a plugin), had it, or it was uninstalled somewhere
+            converted = self.claude_server(spec)
+            if converted is None:
+                if name not in unsupported and (not isinstance(spec, dict) or spec.get("enabled") is not False):
+                    log(f"MCP server {name} stays Codex-only: its auth or env settings don't carry over to Claude")
+                unsupported.add(name)
+                continue
+            servers[name] = converted
+            ours.add(name)
+            changed = True
+            log(f"MCP server {name} from Codex added to Claude")
+        if changed:
+            write_json(path, data)
+        state = self.read_state()
+        state["codexMcp"] = sorted(ours)
+        state["codexMcpUnsupported"] = sorted(unsupported)
+        self.write_state(state)
+
+    def codex_hook_notices(self):
+        """Codex runs a plugin's hooks only after /hooks approval of its exact
+        content, so an update silently switches them off (claude-mem stopped
+        recording Codex sessions that way). Approving stays with the user;
+        this only says when it is needed: the plugin's version moved while
+        its trusted hook hashes did not."""
+        config = self.codex_config()
+        if config is None:
+            return []
+        hooks = (config.get("hooks") or {}).get("state") or {}
+        state = self.read_state()
+        known = state.get("codexHooks", {}) if isinstance(state.get("codexHooks"), dict) else {}
+        notes, current = [], {}
+        for plugin, opts in (config.get("plugins") or {}).items():
+            if not isinstance(opts, dict) or not opts.get("enabled"):
+                continue
+            trusted = sorted(str(v.get("trusted_hash", "")) for k, v in hooks.items()
+                             if k.startswith(plugin + ":") and isinstance(v, dict))
+            version = self.codex_plugin_version(config, plugin)
+            # claude-mem 15.18+ bundles no hooks (its old trust entries linger): nothing to approve.
+            if not trusted or version is None or not self.codex_plugin_version(config, plugin, hooks=True):
+                continue
+            trust = hashlib.sha256("\n".join(trusted).encode()).hexdigest()[:16]
+            before = known.get(plugin)
+            if isinstance(before, dict) and before.get("version") != version and before.get("trust") == trust:
+                notes.append(f"AgentSync: Codex plugin {plugin.split('@')[0]} {before.get('version')} -> {version}: "
+                             "its hooks stay off until the user runs /hooks in Codex and approves them.")
+                current[plugin] = before  # keep asking until approved
+            else:
+                current[plugin] = {"version": version, "trust": trust}
+        user_notes, user_current = self.codex_user_hook_notices(hooks, state.get("codexUserHooks"))
+        notes += user_notes
+        if current != known or user_current != state.get("codexUserHooks"):
+            state["codexHooks"] = current
+            state["codexUserHooks"] = user_current
+            self.write_state(state)
+        for note in notes:
+            log(note)
+        return notes
+
+    def codex_user_hook_notices(self, trust_state, known):
+        """Hooks in ~/.codex/hooks.json (where claude-mem 15.18+ puts its Codex
+        hooks). Codex keys their approval "<file path>:<event>:<group>:<hook>"
+        and stores only trusted_hash, so a hook needs /hooks when it has no
+        entry, or when its definition changed while its trusted_hash did not.
+        Returns (notices, {key: {"def": hash, "trust": trusted_hash}})."""
+        path = self.home / ".codex" / "hooks.json"
+        hooks = read_json(path).get("hooks") if path.is_file() else None
+        if not isinstance(hooks, dict):
+            return [], {}
+        known = known if isinstance(known, dict) else {}
+        trusted = {}
+        for key, value in trust_state.items():
+            parts = key.rsplit(":", 3)  # the file path itself may hold a drive colon
+            if len(parts) == 4 and os.path.normcase(parts[0]) == os.path.normcase(str(path)) \
+                    and isinstance(value, dict):
+                trusted[":".join(parts[1:])] = str(value.get("trusted_hash", ""))
+        pending, current = [], {}
+        for event, groups in hooks.items():
+            snake = re.sub(r"(?<!^)(?=[A-Z])", "_", event).lower()
+            for gi, group in enumerate(groups if isinstance(groups, list) else []):
+                handlers = group.get("hooks") if isinstance(group, dict) else None
+                for hi, handler in enumerate(handlers if isinstance(handlers, list) else []):
+                    key = f"{snake}:{gi}:{hi}"
+                    definition = hashlib.sha256(json.dumps([group.get("matcher"), handler],
+                                                           sort_keys=True).encode()).hexdigest()[:16]
+                    trust = trusted.get(key)
+                    before = known.get(key) if isinstance(known.get(key), dict) else None
+                    if trust is None:
+                        pending.append(event)
+                    elif before and before.get("def") != definition and before.get("trust") == trust:
+                        pending.append(event)
+                        current[key] = before  # keep asking until approved
+                    else:
+                        current[key] = {"def": definition, "trust": trust}
+        notes = []
+        count = len(pending)
+        if count:
+            what = ", ".join(sorted(set(pending)))
+            notes.append(f"AgentSync: {count} hook{'s' if count > 1 else ''} in ~/.codex/hooks.json "
+                         f"({what}) {'are' if count > 1 else 'is'} new or changed and "
+                         f"{'stay' if count > 1 else 'stays'} off until the user "
+                         "runs /hooks in Codex and approves them.")
+        return notes, current
+
+    def codex_plugin_version(self, config, plugin, hooks=False):
+        """Version of plugin "name@marketplace" in its local marketplace folder.
+        With hooks=True: whether its manifest's hooks file declares any hook."""
+        name, _, market = plugin.partition("@")
+        source = ((config.get("marketplaces") or {}).get(market) or {})
+        if source.get("source_type") != "local" or not source.get("source"):
+            return None
+        folder = Path(str(source["source"]).removeprefix("\\\\?\\"))
+        entries = read_json(folder / ".agents" / "plugins" / "marketplace.json").get("plugins", [])
+        for entry in entries if isinstance(entries, list) else []:
+            if isinstance(entry, dict) and entry.get("name") == name:
+                rel = (entry.get("source") or {}).get("path", f"./{name}")
+                meta = read_json(folder / rel / ".codex-plugin" / "plugin.json")
+                if hooks:
+                    declared = meta.get("hooks")
+                    return isinstance(declared, str) and bool(read_json(folder / rel / declared).get("hooks"))
+                version = meta.get("version")
+                return str(version) if version else None
+        return None
+
+    def codex_missing(self):
+        """(add, drop): Claude's MCP servers here that Codex lacks, and ones
+        this added to Codex that were since uninstalled somewhere. Servers of
+        enabled Claude plugins count too (spec {"codexArgs": [...]}); one
+        whose plugin was disabled or removed is dropped."""
+        have = self.codex_servers()
+        servers = read_json_or_none(self.home / ".claude.json", "mcpServers")
+        if have is None or servers is None:
+            return {}, []
+        state = self.read_state()
+        failed = state.get("failed", {})
+        recent = {k for k, at in failed.items() if time.time() - at < RETRY_SECONDS}
+        removed = self.read_registry()[1].get("mcp", set())
+        add = {n: spec for n, spec in servers.items() if n not in have and n not in removed
+               and f"codex:{n}" not in recent and isinstance(spec, dict) and (spec.get("url") or spec.get("command"))}
+        drop = [n for n in state.get("codexMcp", []) if n in removed and n in have]
+        plugin_mcp = self.codex_plugin_parts(self.codex_config() or {})[1]
+        for name, args in plugin_mcp.items():
+            if name not in have and name not in add and name not in removed and f"codex:{name}" not in recent:
+                add[name] = {"codexArgs": args}
+        drop += [n for n in state.get("codexPluginMcp", []) if n in have and n not in plugin_mcp and n not in drop]
+        return add, drop
+
+    def claude_plugins(self):
+        """{plugin id: install folder} for the plugins enabled in Claude here."""
+        installed = read_json(self.home / ".claude" / "plugins" / "installed_plugins.json").get("plugins") or {}
+        enabled = read_json(self.home / ".claude" / "settings.json").get("enabledPlugins") or {}
+        found = {}
+        for pid, entries in installed.items():
+            if enabled.get(pid) and isinstance(entries, list) and entries and isinstance(entries[0], dict):
+                folder = Path(str(entries[0].get("installPath", "")))
+                if folder.is_dir():
+                    found[pid] = folder
+        return found
+
+    def codex_plugin_parts(self, config):
+        """Plan section 3: share components, not bundles. For each Claude plugin
+        enabled here whose native plugin Codex does not have enabled, returns
+        (skills {link name: ("plugin:skill", folder)}, mcp {name: `codex mcp
+        add` args}, unsupported {plugin id: [parts Codex can't use]})."""
+        native = {k.split("@")[0] for k, o in (config.get("plugins") or {}).items()
+                  if isinstance(o, dict) and o.get("enabled")}
+        skills, mcp, unsupported = {}, {}, {}
+        for pid, folder in sorted(self.claude_plugins().items()):
+            name = pid.split("@")[0]
+            if name in native:
+                continue
+            missing = [part for part in ("commands", "agents")
+                       if (folder / part).is_dir() and any((folder / part).iterdir())]
+            meta = read_json(folder / ".claude-plugin" / "plugin.json")
+            if read_json(folder / "hooks" / "hooks.json").get("hooks") or meta.get("hooks"):
+                missing.append("hooks")
+            if (folder / "skills").is_dir():
+                for entry in sorted((folder / "skills").iterdir()):
+                    if (entry / "SKILL.md").is_file():
+                        skills[f"{name}-{entry.name}"] = (f"{name}:{entry.name}", entry)
+            servers = read_json(folder / ".mcp.json")
+            servers = servers.get("mcpServers", servers) if isinstance(servers, dict) else {}
+            for server, spec in sorted(servers.items()):
+                args = codex_mcp_args(spec, folder)
+                if args is None:
+                    missing.append(f"mcp:{server}")
+                else:
+                    mcp[server] = args
+            if missing:
+                unsupported[pid] = missing
+        return skills, mcp, unsupported
+
+    def link_codex_plugin_skills(self):
+        """Link the skills of enabled Claude plugins into ~/.codex/skills as
+        <plugin>-<skill>, picked by the same codexSkills rule (matched on the
+        "plugin:skill" name Claude calls them by). Records what Codex can't
+        use per plugin in state "codexPluginUnsupported". Only links this made
+        are ever removed."""
+        config = self.codex_config()
+        skills_dir = self.home / ".codex" / "skills"
+        if config is None or not skills_dir.is_dir() or is_link(skills_dir):
+            return
+        parts, _, unsupported = self.codex_plugin_parts(config)
+        rule = self.manifest.get("codexSkills")
+        if isinstance(rule, dict):
+            import fnmatch
+            used = {n.lower() for n in self.recent_skill_use(int(rule["usedDays"]))} if rule.get("usedDays") else set()
+
+            def matches(link, full, key):
+                return any(fnmatch.fnmatchcase(x.lower(), str(p).lower())
+                           for p in rule.get(key, []) for x in (link, full))
+            parts = {link: v for link, v in parts.items()
+                     if (v[0].lower() in used or matches(link, v[0], "include")) and not matches(link, v[0], "exclude")}
+        state = self.read_state()
+        ours = state.get("codexPluginSkills", {}) if isinstance(state.get("codexPluginSkills"), dict) else {}
+        kept, added, dropped = {}, 0, 0
+        for link, target in ours.items():
+            path = skills_dir / link
+            want = parts.get(link)
+            if is_link(path) and want and os.path.normcase(os.readlink(path).removeprefix("\\\\?\\")) \
+                    == os.path.normcase(str(want[1])):
+                kept[link] = target
+                continue
+            if is_link(path):  # plugin disabled, skill unused or plugin updated: link only
+                (os.rmdir if os.name == "nt" else os.unlink)(path)
+                dropped += 1
+        for link, (_, folder) in sorted(parts.items()):
+            if link in kept or os.path.lexists(skills_dir / link):
+                continue
+            try:
+                if os.name == "nt":
+                    import _winapi
+                    _winapi.CreateJunction(str(folder), str(skills_dir / link))
+                else:
+                    (skills_dir / link).symlink_to(folder)
+                kept[link] = str(folder)
+                added += 1
+            except OSError as exc:
+                log(f"could not link plugin skill {link} into Codex: {exc}")
+                break
+        if added or dropped:
+            log(f"Codex plugin skills: {added} linked, {dropped} unlinked")
+        if kept != ours or unsupported != state.get("codexPluginUnsupported"):
+            state = self.read_state()
+            state["codexPluginSkills"] = kept
+            state["codexPluginUnsupported"] = unsupported
+            self.write_state(state)
+
+    def sync_codex_mcp(self, codex_bin="codex"):
+        codex_bin = shutil.which(codex_bin)
+        add, drop = self.codex_missing()
+        if not codex_bin or not (add or drop):
+            return
+        state = self.read_state()
+        ours = set(state.get("codexMcp", []))
+        from_plugins = set(state.get("codexPluginMcp", []))
+        for name in drop:
+            if subprocess.run([codex_bin, "mcp", "remove", name], capture_output=True).returncode == 0:
+                ours.discard(name)
+                from_plugins.discard(name)
+                log(f"removed MCP server {name} from Codex (uninstalled, or its Claude plugin is off)")
+        for name, spec in add.items():
+            if spec.get("codexArgs"):
+                if subprocess.run([codex_bin, "mcp", "add", name, *spec["codexArgs"]],
+                                  capture_output=True).returncode == 0:
+                    from_plugins.add(name)
+                    log(f"added MCP server {name} from a Claude plugin to Codex")
+                else:
+                    state.setdefault("failed", {})[f"codex:{name}"] = time.time()
+                    log(f"could not add plugin MCP server {name} to Codex; retrying in {RETRY_SECONDS // 3600}h")
+                continue
+            if spec.get("url"):
+                argv = [codex_bin, "mcp", "add", name, "--url", spec["url"]]
+            else:
+                env = [arg for k, v in (spec.get("env") or {}).items() for arg in ("--env", f"{k}={v}")]
+                argv = [codex_bin, "mcp", "add", name, *env, "--", spec["command"], *map(str, spec.get("args", []))]
+            if subprocess.run(argv, capture_output=True).returncode == 0:
+                ours.add(name)
+                log(f"added MCP server {name} to Codex")
+            else:
+                state.setdefault("failed", {})[f"codex:{name}"] = time.time()
+                log(f"could not add MCP server {name} to Codex; retrying in {RETRY_SECONDS // 3600}h")
+        state["codexMcp"] = sorted(ours)
+        state["codexPluginMcp"] = sorted(from_plugins)
+        self.write_state(state)
+
+    def link_codex_skills(self):
+        """Codex reads ~/.codex/skills (its own live in .system there): link
+        each shared skill in. A real folder of the same name is Codex's own
+        and is left alone; a link to a skill that is gone is dropped."""
+        codex = self.home / ".codex"
+        skills, shared_dir = codex / "skills", self.root / "skills"
+        if not codex.is_dir() or not shared_dir.is_dir() or is_link(skills):
+            return
+        skills.mkdir(exist_ok=True)
+        exclude = set(self.manifest.get("perEntryExclude", [])) | ALWAYS_EXCLUDE
+        exclude |= self.read_registry()[1].get("skill", set())
+        wanted = {e.name for e in shared_dir.iterdir() if not e.name.startswith(".") and e.name not in exclude
+                  and not e.name.endswith(".materializing") and (e / "SKILL.md").is_file()}
+        added = dropped = 0
+        state = self.read_state()
+        previous = os.path.normcase(state.get("codexSkillsRoot", ""))
+        removed = self.read_registry()[1].get("skill", set())
+        adopted = set(state.get("codexAdopted", []))
+        for entry in list(skills.iterdir()):
+            if not is_link(entry):
+                if self.adopt_codex_skill(entry, shared_dir, exclude | removed):
+                    added += 1
+                    adopted.add(entry.name)
+                    wanted.add(entry.name)  # in the store now; its new link must stay
+                else:
+                    wanted.discard(entry.name)
+                continue
+        if adopted != set(state.get("codexAdopted", [])):
+            state = self.read_state()
+            state["codexAdopted"] = sorted(adopted)
+            self.write_state(state)
+        wanted = self.codex_skill_selection(wanted, adopted)
+        for entry in list(skills.iterdir()):
+            if not is_link(entry):
+                continue
+            target = os.readlink(entry).removeprefix("\\\\?\\")
+            parent = os.path.normcase(os.path.dirname(target))
+            if parent == previous and previous != os.path.normcase(str(shared_dir)):
+                # The store moved (tools/move_store.py): relink below.
+                (os.rmdir if os.name == "nt" else os.unlink)(entry)
+            elif parent != os.path.normcase(str(shared_dir)):
+                wanted.discard(entry.name)  # someone else's link
+            elif entry.name in wanted:
+                wanted.discard(entry.name)
+            else:
+                # Removes the link only, never the skill behind it.
+                (os.rmdir if os.name == "nt" else os.unlink)(entry)
+                dropped += 1
+        for name in sorted(wanted):
+            try:
+                if os.name == "nt":
+                    import _winapi
+                    _winapi.CreateJunction(str(shared_dir / name), str(skills / name))
+                else:
+                    (skills / name).symlink_to(shared_dir / name)
+                added += 1
+            except OSError as exc:
+                log(f"could not link skill {name} into Codex: {exc}")
+                break
+        if added or dropped:
+            log(f"Codex skills: {added} linked, {dropped} unlinked")
+        if state.get("codexSkillsRoot") != str(shared_dir):
+            state = self.read_state()
+            state["codexSkillsRoot"] = str(shared_dir)
+            self.write_state(state)
+
+    def codex_skill_selection(self, names, adopted):
+        """Which shared skills Codex gets. Codex fits only about 2% of its
+        context window of skill names and descriptions; with all ~650 shared
+        skills it drops every description and leaves skills out. Without
+        "codexSkills" in shared.json: all of them. With it: skills used in
+        the last usedDays days (Skill tool calls in the store's transcripts),
+        plus "include" globs, minus "exclude" globs. Skills made in Codex
+        always stay."""
+        import fnmatch
+        rule = self.manifest.get("codexSkills")
+        if not isinstance(rule, dict):
+            return set(names)
+
+        def matches(name, key):
+            return any(fnmatch.fnmatchcase(name.lower(), str(p).lower()) for p in rule.get(key, []))
+        used = self.recent_skill_use(int(rule["usedDays"])) if rule.get("usedDays") else set()
+        used = {n.split(":")[-1].lower() for n in used}
+        picked = {n for n in names if n.lower() in used or matches(n, "include")}
+        picked = {n for n in picked if not matches(n, "exclude")}
+        return picked | (set(names) & adopted)
+
+    def recent_skill_use(self, days):
+        """Skill names called in the store's Claude transcripts within days.
+        Last-use times are kept in state; only transcripts changed since the
+        last scan are read again."""
+        state = self.read_state()
+        uses = state.get("skillUse", {}) if isinstance(state.get("skillUse"), dict) else {}
+        last_scan = state.get("skillUseScan", 0)
+        cutoff = time.time() - days * 86400
+        now = time.time()
+        for path in (self.root / "projects").glob("*/*.jsonl"):
+            try:
+                mtime = path.stat().st_mtime
+                if mtime <= max(last_scan, cutoff):
+                    continue
+                with open(path, encoding="utf-8", errors="ignore") as fh:
+                    for line in fh:
+                        if '"Skill"' not in line:
+                            continue
+                        try:
+                            content = (json.loads(line).get("message") or {}).get("content") or []
+                        except ValueError:
+                            continue
+                        for part in content if isinstance(content, list) else []:
+                            if isinstance(part, dict) and part.get("name") == "Skill" and part.get("type") == "tool_use":
+                                name = str((part.get("input") or {}).get("skill", ""))
+                                if name:
+                                    uses[name] = max(uses.get(name, 0), mtime)
+            except OSError:
+                continue
+        uses = {n: at for n, at in uses.items() if at > now - 365 * 86400}
+        state = self.read_state()
+        state["skillUse"], state["skillUseScan"] = uses, now
+        self.write_state(state)
+        return {n for n, at in uses.items() if at > cutoff}
+
+    def adopt_codex_skill(self, entry, shared_dir, skip):
+        """Two-way skills: a real skill folder made in Codex whose name the
+        store lacks goes into the store (so Claude and every other OS/user
+        get it) and is linked back. Codex's .system, a folder being edited,
+        one uninstalled somewhere and a name the store already has stay put.
+        The original is kept in backups, not deleted."""
+        name = entry.name
+        if (name.startswith(".") or name in skip or not entry.is_dir() or not (entry / "SKILL.md").is_file()
+                or find_ci(shared_dir, name).exists() or recently_active(entry)):
+            return False
+        # Copy beside, then rename: a crash leaves only a .materializing folder, which nothing reads.
+        stage = shared_dir / f"{name}.materializing"
+        if stage.exists():
+            remove_tree(stage)
+        copy_tree(entry, stage)
+        os.rename(stage, shared_dir / name)
+        kept = self.backup / "codex-skills" / name
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(entry), str(kept))
+        if os.name == "nt":
+            import _winapi
+            _winapi.CreateJunction(str(shared_dir / name), str(entry))
+        else:
+            entry.symlink_to(shared_dir / name)
+        log(f"skill {name} made in Codex is now shared (original kept in {kept})")
+        return True
 
     # ── whole-directory links (agents, plans, ...) ──────────────────────
     def sync_link_dirs(self):
@@ -741,10 +1451,14 @@ class Shared:
             if marker.exists() and marker.read_text(encoding="utf-8") == stamp:
                 continue
             # Marker first (with no hash): an interrupted copy is redone next run.
-            dest.mkdir(parents=True, exist_ok=True)
-            marker.write_text("copying", encoding="utf-8")
-            copy_tree(src, dest)
-            marker.write_text(stamp, encoding="utf-8")
+            try:
+                dest.mkdir(parents=True, exist_ok=True)
+                marker.write_text("copying", encoding="utf-8")
+                copy_tree(src, dest)
+                marker.write_text(stamp, encoding="utf-8")
+            except OSError as exc:
+                log(f"could not copy account skill {name}: {exc}")
+                continue
             log(f"shared account skill {name}")
 
     # ── skills linked from elsewhere (npx skills -> ~/.agents/skills) ───
@@ -793,6 +1507,69 @@ class Shared:
                         changed += 1
             if changed:
                 log(f"skill {entry.name} copied from {real} so Windows can use it ({changed} file(s))")
+
+    def repair_skill_links(self):
+        """Windows: skills installed as links to C: become real folders NixOS
+        can read. '.linked-from' remembers the source so later updates there
+        still flow in."""
+        skills = self.claude / "skills"
+        if not skills.is_dir():
+            return
+        # Finish a swap a crash interrupted: the copy is complete once it has
+        # its marker; if the link is already gone, move the copy into place.
+        for tmp in list(skills.glob("*.materializing")):
+            live = skills / tmp.name[:-len(".materializing")]
+            if not live.exists() and (tmp / ".linked-from").exists():
+                os.rename(tmp, live)
+                log(f"recovered skill {live.name} after an interrupted copy")
+            elif live.exists():
+                remove_tree(tmp)  # our own stale copy; the original is untouched
+        for item in sorted(skills.iterdir()):
+            marker = item / ".linked-from"
+            if is_link(item):
+                source = os.readlink(item).removeprefix("\\\\?\\")
+                if not source or not os.path.exists(source):
+                    continue
+                tmp = skills / f"{item.name}.materializing"
+                if robocopy(source, tmp, "/E") >= 8:
+                    log(f"could not copy skill {item.name} from {source}")
+                    continue
+                # Marker inside the copy before the swap: it also tells a later run the copy is complete.
+                (tmp / ".linked-from").write_text(source, encoding="utf-8")
+                os.rmdir(item)  # removes the link only
+                os.rename(tmp, item)
+                log(f"skill {item.name} copied from {source} so NixOS can use it")
+            elif marker.is_file():
+                source = marker.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff").strip()
+                if os.path.exists(source):
+                    robocopy(source, item, "/MIR", "/XF", ".linked-from")
+
+    def windows_skill_update(self):
+        """Refresh shared skills from upstream (same script NixOS runs). It
+        checks each repo at most daily and returns at once otherwise. Runs
+        with bun, or node (every Windows user has it) when bun is missing."""
+        updater = self.root / "_sync" / "skill-update.ts"
+        if not updater.is_file():
+            return
+        runtime, pre = shutil.which("bun"), []
+        if not runtime and (self.home / ".bun" / "bin" / "bun.exe").is_file():
+            runtime = str(self.home / ".bun" / "bin" / "bun.exe")
+        if not runtime and shutil.which("node"):
+            runtime, pre = shutil.which("node"), ["--experimental-strip-types", "--no-warnings"]
+        if not runtime:
+            state = self.read_state()
+            if not state.get("noRuntimeLogged"):
+                log("skill updates need bun or node; neither is installed for this user "
+                    "(another user or NixOS still updates the shared skills)")
+                state["noRuntimeLogged"] = True
+                self.write_state(state)
+            return
+        out = self.root / "_sync" / "state" / f"skill-update-{self.who.split(':', 1)[1]}"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        argv = [runtime, *pre, str(updater), "--shared", str(self.root), "--manifest", str(self.root / "_sync" / "shared.json"),
+                "--lock", str(self.home / ".agents" / ".skill-lock.json")]
+        with open(f"{out}.out", "w", encoding="utf-8") as so, open(f"{out}.err", "w", encoding="utf-8") as se:
+            subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=so, stderr=se, **detached())
 
     def sync_entry_dirs(self):
         for name in self.manifest.get("perEntryDirs", []):
@@ -893,34 +1670,111 @@ class Shared:
             self.link(local, target)
 
     def hook(self, payload):
-        """SessionStart hook. Never prints to stdout (main() prints only os_context()): that becomes session context."""
-        self.prepare(payload.get("cwd") or os.getcwd())
-        if not self.healthy():
+        """SessionStart/SessionEnd hook. Never prints to stdout: that becomes session context.
+        main() prints os_context() and then self.notices."""
+        end = payload.get("hook_event_name") == "SessionEnd"
+        if end and self.os == "linux":
+            self.drive_push()
             return
-        self.sync_removals()
-        self.sync_account_skills()
-        self.share_linked_skills()
-        self.link_shared_entries()
+        if not end:
+            self.drive_pull()
+            self.local_model()
+        if not end:
+            self.session_sync(payload)
+            return
+        try:
+            self.session_sync(payload)
+        finally:
+            # After session_sync: skills installed this session are real files
+            # by now. Pushed even if the sync failed, so the session is backed up.
+            self.drive_push()
+
+    def drive(self, action, *extra):
+        """Exchange state with Google Drive (transport/drive_sync.py) once
+        drive.json is set up: pull when a session starts, push when it ends."""
+        config = self.home / ".local" / "state" / "agentsync" / "drive.json"
+        script = self.root / "agent-sync" / "transport" / "drive_sync.py"
+        if not config.exists() or not script.exists():
+            return
+        # Transfers take minutes; the session must not wait. drive_sync locks against overlap.
+        # It writes its own log (--log): a stdout handle shared with the child wrote at a
+        # stale offset on Windows, so overlapping runs overwrote each other's lines.
+        # stderr only catches a crash before drive_sync's own handler runs.
+        with open(config.parent / f"drive-{action}.err", "a", encoding="utf-8") as err:
+            subprocess.Popen([sys.executable, str(script), action, "--config", str(config),
+                              "--root", str(self.root), "--log", str(config.parent / f"drive-{action}.log"),
+                              *extra],
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err, **detached())
+
+    def local_model(self):
+        """Start the local memory model proxy (agent-sync/memory/local_model.py)
+        when this machine installed one. The proxy is tiny; the model itself
+        runs only while claude-mem sends it a request."""
+        config = self.home / ".local" / "state" / "agentsync" / "local-model.json"
+        script = self.root / "agent-sync" / "memory" / "local_model.py"
+        if not config.exists() or not script.exists() or os.environ.get("CLAUDE_SHARED_FOREGROUND") == "1":
+            return
+        try:
+            subprocess.run([sys.executable, str(script), "start"], stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        except (OSError, subprocess.SubprocessError) as exc:
+            log(f"local model: {exc}")
+
+    def drive_push(self):
+        self.drive("push")
+
+    def drive_pull(self):
+        # What another OS or user pushed: live next session. Sessions start
+        # in bursts (subagents, resumes); one pull per quarter hour is enough.
+        self.drive("pull", "--min-interval", "900")
+
+    def session_sync(self, payload):
+        if self.os == "windows":
+            # ~/.claude/{projects,skills,...} are junctions into the shared dir
+            # (bootstrap.ps1), so there is nothing to link per project.
+            self.repair_skill_links()
+            self.import_codex_mcp()  # before sync_removals: it records what this changed
+            self.sync_removals()
+            self.sync_account_skills()
+        else:
+            self.prepare(payload.get("cwd") or os.getcwd())
+            if not self.healthy():
+                return
+            self.import_codex_mcp()
+            self.sync_removals()
+            self.sync_account_skills()
+            self.share_linked_skills()
+            self.link_shared_entries()
         self.import_mcp()
         self.purge_trash()
+        self.link_codex_skills()
+        self.link_codex_plugin_skills()
+        if payload.get("hook_event_name") != "SessionEnd":
+            self.notices += self.codex_hook_notices()
         markets, plugins = self.missing()
-        if markets or plugins or any(self.unwanted()):
+        if markets or plugins or any(self.unwanted()) or any(self.codex_missing()):
             if os.environ.get("CLAUDE_SHARED_FOREGROUND") == "1":  # tests
                 self.plugins("claude")
                 return
             # Installs take minutes; finish in the background, live next session.
-            state = self.home / ".local" / "state" / "claude-shared"
-            state.mkdir(parents=True, exist_ok=True)
+            if self.os == "windows":
+                plugin_log = self.root / "_sync" / "hook-windows.log"
+            else:
+                state = self.home / ".local" / "state" / "claude-shared"
+                state.mkdir(parents=True, exist_ok=True)
+                plugin_log = state / "plugins.log"
             argv = [sys.executable, sys.argv[0]] + sys.argv[1:sys.argv.index("hook")] + ["plugins"]
-            with open(state / "plugins.log", "a", encoding="utf-8") as out:
-                subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
-            log(f"installing/uninstalling in background: {', '.join(list(markets) + plugins) or 'removals'}")
-        if self.skill_updater:
+            with open(plugin_log, "a", encoding="utf-8") as out:
+                subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=out, stderr=out, **detached())
+            log(f"installing/uninstalling in background: {', '.join(list(markets) + plugins) or 'removals or Codex MCP servers'}")
+        if self.os == "windows":
+            self.windows_skill_update()
+        elif self.skill_updater:
             # Checks upstream at most daily per repo; returns at once otherwise.
             state = self.home / ".local" / "state" / "claude-shared"
             state.mkdir(parents=True, exist_ok=True)
             with open(state / "skill-update.out", "a", encoding="utf-8") as out:
-                subprocess.Popen([self.skill_updater], stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
+                subprocess.Popen([self.skill_updater], stdin=subprocess.DEVNULL, stdout=out, stderr=out, **detached())
 
     def sync(self):
         self.merge_settings()
@@ -952,11 +1806,16 @@ class Shared:
                 print(f"  {name} -> {os.readlink(projects / name)}")
 
 
-def os_context():
+def os_context(os_name="linux"):
     """One line telling this session which OS it runs on, so it doesn't try the other one's commands."""
+    if os_name == "windows":
+        return (f"Session OS: Windows, user {os.environ.get('USERNAME', '?')}. Dual-boot with NixOS; the shared drive "
+                "is E:\\ here (/mnt/E_Drive on NixOS). Use Windows commands and paths (PowerShell, or Git Bash for "
+                "the Bash tool); never NixOS/Linux-only commands (nix, nixos-rebuild, systemctl, /etc, /mnt/E_Drive "
+                "paths). Don't re-check the OS.")
     name = "NixOS" if os.path.exists("/etc/NIXOS") else platform.system()
     return (f"Session OS: {name} (Linux), user {os.environ.get('USER', '?')}. Dual-boot with Windows; "
-            "Use Linux/bash commands and the configured drive mappings; never Windows commands "
+            "E: is /mnt/E_Drive here. Use Linux/bash commands and paths only; never Windows commands "
             "(powershell, cmd, .ps1, winget, C:\\ paths). Don't re-check the OS.")
 
 
@@ -969,6 +1828,8 @@ def main():
     parser.add_argument("--home", default="~")
     parser.add_argument("--hook-command", help="command registered as the SessionStart hook")
     parser.add_argument("--skill-updater", help="command that refreshes shared skills from upstream (skill-update.ts)")
+    parser.add_argument("--os", choices=("linux", "windows"), default="windows" if os.name == "nt" else "linux",
+                        help="which side this is (windows: run by hook.ps1)")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sync")
     sub.add_parser("status")
@@ -982,22 +1843,31 @@ def main():
     prep.add_argument("cwd", nargs="?", default=os.getcwd())
     args = parser.parse_args()
 
-    shared = Shared(args)
+    global LOG_FILE
+    if args.os == "windows":
+        LOG_FILE = Path(args.shared) / "_sync" / "hook-windows.log"
     if args.cmd == "hook":
-        print(os_context())  # the only hook stdout: it becomes this session's context
-    if args.cmd in ("sync", "prepare", "hook", "plugins") and sharing_off(shared.claude):
-        return 0  # sandbox: nothing here is shared or recorded
+        ignore_interrupts()
+        print(os_context(args.os), flush=True)  # the only hook stdout: it becomes this session's context
     try:
+        # Inside the try: an unreadable manifest means "do nothing this time".
+        shared = Shared(args)
+        if args.cmd in ("sync", "prepare", "hook", "plugins") and sharing_off(shared.claude):
+            return 0  # sandbox: nothing here is shared or recorded
         if args.cmd == "sync":
             shared.sync()
         elif args.cmd == "prepare":
             shared.prepare(args.cwd)
         elif args.cmd == "hook":
-            try:
-                payload = json.load(sys.stdin)
-            except ValueError:
-                payload = {}
+            payload = {}
+            if sys.stdin and not sys.stdin.isatty():  # a terminal run has no payload to wait for
+                try:
+                    payload = json.load(sys.stdin)
+                except ValueError:
+                    payload = {}
             shared.hook(payload if isinstance(payload, dict) else {})
+            for note in shared.notices:  # after os_context: also session context
+                print(note, flush=True)
         elif args.cmd == "plugins":
             shared.plugins(args.claude)
         elif args.cmd == "removals":
@@ -1007,6 +1877,11 @@ def main():
     except Exception as exc:  # never block claude or a rebuild
         log(f"{args.cmd} failed: {exc}")
         return 0 if args.cmd not in ("status", "removals") else 1
+    except KeyboardInterrupt:
+        # Only outside a hook (hooks ignore Ctrl+C); every write is atomic, so
+        # the next run picks up from whole files.
+        log(f"{args.cmd} interrupted; nothing half-written, the next run finishes it")
+        return 0 if args.cmd == "hook" else 130
     return 0
 
 

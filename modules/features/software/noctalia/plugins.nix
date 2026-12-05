@@ -2,6 +2,7 @@
   flake.nixosModules.noctaliaPlugins = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     pluginsToEnable = [
@@ -11,8 +12,8 @@
       "noctalia/bitwarden"
       "alexander/screen-toolkit"
       "icefish/phone-operate"
-      "raycursive/niri-displays"
       "kenn/keybind-cheatsheet"
+      "nirusaki/clearclock"
       # "cleboost/hotspot"
     ];
 
@@ -28,7 +29,46 @@
     # To add another: give it its own `flake = false` input inside
     # plugins/noctalia/flake.nix, then add one line here. Nothing in
     # configuration.nix ever needs to change for this.
+    # phone-operate shows "No devices" in the bar when nothing is paired;
+    # hide the widget instead until a phone is connected.
+    communityPlugins = pkgs.runCommand "noctalia-community-plugins-patched" {} ''
+      cp -r --no-preserve=mode ${inputs.noctalia.inputs.noctalia-community-plugins} $out
+      substituteInPlace $out/phone-operate/widget.luau \
+        --replace-fail '	barWidget.render(container(' '	barWidget.setVisible(d ~= nil)
+      	barWidget.render(container('
+
+      # ClearClock's frosted-glass font is drawn by render.py, which needs
+      # Pillow. Point it at a pinned Python that has it instead of whatever
+      # bare `python3` is on PATH (the system one has no Pillow).
+      substituteInPlace $out/clearclock/wallpaper.luau \
+        --replace-fail '{"python3", ' '{"${pkgs.python3.withPackages (ps: [ps.pillow])}/bin/python3", '
+    '';
+
+    # Nothing-style desktop widgets, authored in this repo. Fonts come from the
+    # upstream Nothing KDE theme (SIL OFL); render.py/devices.py run under a
+    # pinned Pillow Python. @envfile@ is only a path: the GitHub token is read
+    # from it at runtime, so it never enters the store.
+    nothingKdeTheme = pkgs.fetchFromGitHub {
+      owner = "Contraill";
+      repo = "Nothing-Kde-Theme";
+      rev = "156f19ab9f4e499d341475bbf891985e0d5d865a";
+      hash = "sha256-6fSKOXwqPY6RD6helHJ1NlmYlOKFMTXHLsmOAWz6h7E=";
+    };
+    nothingPython = pkgs.python3.withPackages (ps: [ps.pillow]);
+    nothingWidgets = pkgs.runCommand "noctalia-nothing-widgets" {} ''
+      cp -r --no-preserve=mode ${./local-plugins/_nothing-widgets} $out
+      ${nothingPython}/bin/python3 -I ${./local-plugins/_nothing-widgets/tools/split_sheets.py} \
+        ${nothingKdeTheme}/widgets/packages/pet/contents/sprites $out/pets
+      rm -rf $out/tests $out/tools
+      mkdir -p $out/fonts
+      cp ${nothingKdeTheme}/widgets/shared/fonts/* $out/fonts/
+      find $out -name '*.luau' -exec sed -i \
+        -e 's|@python@|${nothingPython}/bin/python3|g' \
+        -e 's|@envfile@|${config.myConfig.repoRoot}/.env.local|g' {} +
+    '';
+
     localPlugins = {
+      nothing-widgets = "${nothingWidgets}";
       hotspot = "${inputs.noctalia.inputs.noctalia-hotspot-plugin}/hotspot";
     };
   in {
@@ -47,7 +87,7 @@
           [[plugins.source]]
           name = "community"
           kind = "path"
-          location = "${inputs.noctalia.inputs.noctalia-community-plugins}"
+          location = "${communityPlugins}"
         '';
 
         home.file =

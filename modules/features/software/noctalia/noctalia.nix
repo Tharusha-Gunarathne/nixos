@@ -14,7 +14,6 @@
   in {
     imports = [
       self.nixosModules.noctaliaKitty
-      self.nixosModules.noctaliaNiri
       self.nixosModules.noctaliaVscode
       self.nixosModules.noctaliaSpotify
       self.nixosModules.noctaliaDiscord

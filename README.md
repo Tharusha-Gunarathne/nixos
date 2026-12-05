@@ -1,6 +1,6 @@
 <div align="center">
 
-# NixOS · Niri · Noctalia
+# NixOS · Umbriel · Noctalia
 
 A personal NixOS desktop, configured with flakes and Home Manager.
 
@@ -8,7 +8,7 @@ A scrolling Wayland desktop, a coordinated shell, and modular system configurati
 
 [Desktop](#desktop) · [Setup](#setup) · [Daily use](#daily-use) · [Customization](#customization) · [Troubleshooting](#troubleshooting)
 
-![Niri desktop with Noctalia’s top bar, desktop clock, and dock over a forest wallpaper](assets/desktop.png)
+![Desktop with Noctalia’s top bar, desktop clock, and dock over a forest wallpaper](assets/desktop.png)
 
 </div>
 
@@ -16,11 +16,11 @@ A scrolling Wayland desktop, a coordinated shell, and modular system configurati
 
 ### A coordinated workspace
 
-[Niri](https://github.com/YaLTeR/niri) provides the scrolling tiling compositor. [Noctalia](https://github.com/noctalia-dev/noctalia-shell) supplies the bar, dock, desktop widgets, and shell integrations. Vicinae provides an application launcher, with Kitty and Fish for terminal work.
+[Umbriel](https://docs.noctalia.dev/umbriel/) provides the tiling compositor and [Luciole](https://docs.noctalia.dev/luciole/) the file manager. [Noctalia](https://github.com/noctalia-dev/noctalia-shell) supplies the bar, dock, desktop widgets, and shell integrations. Vicinae provides an application launcher, with Kitty and Fish for terminal work.
 
 ### Applications and development tools
 
-The configuration includes Microsoft Edge, Discord with Nixcord, Spotify with Spicetify, MPV, Nautilus, OBS, and other desktop applications. Development, gaming, virtualization, Tailscale, and KDE Connect are configured through separate modules. The enabled modules are listed in [the host configuration](modules/hosts/nixos/configuration.nix).
+The configuration includes Microsoft Edge, Discord with Nixcord, Spotify with Spicetify, MPV, Luciole, OBS, and other desktop applications. Development, gaming, virtualization, Tailscale, and KDE Connect are configured through separate modules. The enabled modules are listed in [the host configuration](modules/hosts/nixos/configuration.nix).
 
 ### One configuration, separate responsibilities
 
@@ -65,7 +65,7 @@ Edit `.env.local` as **TOML**, not as a shell script. Do not `source` it. Keep t
 | `[[storage.data_drives]]` | Actual NTFS data partitions and mount names. Remove unused entries; if you have no data drives, set `data_drives = []` inside `[storage]` before the next section. |
 | `[hardware]` | Intel/NVIDIA PCI bus IDs and display dimensions. Inspect PCI devices with `lspci`; for example, `00:02.0` becomes `PCI:0:2:0`. Convert hexadecimal bus numbers to decimal for NVIDIA’s notation. |
 | `[network]`, `[hotspot]` | DHCP or static addressing, Wi-Fi interface, and optional hotspot settings. |
-| `[paths]`, `[noctalia]` | Existing wallpaper/avatar paths and output names for the bar and dock. In a running Niri session, use `niri msg outputs`. |
+| `[paths]`, `[noctalia]` | Existing wallpaper/avatar paths and output names for the bar and dock. In a running Umbriel session, use `umbriel outputs`. |
 | `[locale]` | Your time zone, such as `Asia/Colombo`. |
 | `[claude_sync]` | Shared directory appropriate for your machine; review the `claudeSync` module before enabling this workflow. |
 | Credential sections | Supply credentials only for services you intend to use. The template documents optional values; Tailscale can be authenticated manually when its auth key is empty. |
@@ -84,7 +84,7 @@ Review these files against your hardware and existing NixOS configuration:
 
 - [Host hardware](modules/hosts/nixos/hardware.nix): filesystem types, mounts, initrd modules, Intel microcode, and virtualization support. Compare with a hardware configuration generated for your own machine; this repository uses a flake module wrapper, so do not blindly replace it with an ordinary generated file.
 - [Graphics](modules/features/hardware/graphics.nix): NVIDIA driver and PRIME offload. Machines with different GPUs need corresponding changes here, beyond editing PCI IDs.
-- [Boot](modules/features/hardware/boot.nix): systemd-boot plus custom rEFInd installation and EFI registration. Review these writes to `/boot` before activation.
+- [Boot](modules/features/hardware/boot.nix): Limine boot menu with NixOS generations and a Windows chainload entry (set `storage.windows_esp_partuuid` in `.env.local`).
 - [Power](modules/features/hardware/power.nix): machine-specific undervolting and power limits. For another machine, set `myConfig.isUnderVoltEnabled = false;` in the host module before applying.
 - [Swap](modules/features/hardware/swap.nix): a 25 GiB swapfile at `/var/lib/swapfile`.
 - [Enabled features](modules/hosts/nixos/configuration.nix): remove imports for applications or services you do not want. Review networking and shared-directory workflows as well.
@@ -111,7 +111,7 @@ sudo --preserve-env=NIXOS_LOCAL_CONFIG nixos-rebuild switch \
   --flake '.#nixos' --impure
 ```
 
-Allow enough disk space and time for downloads and any local compilation. After a successful first activation, reboot to load the configured kernel and graphics driver, then log into the Niri session. Home Manager is integrated into the system rebuild; no separate `home-manager switch` is needed.
+Allow enough disk space and time for downloads and any local compilation. After a successful first activation, reboot to load the configured kernel and graphics driver, then log into the Umbriel session. Home Manager is integrated into the system rebuild; no separate `home-manager switch` is needed.
 
 ## Daily use
 
@@ -129,16 +129,18 @@ nix-clean                 # Collect unused store paths, retaining generations
 
 ### Keyboard shortcuts
 
-On this desktop, `Mod` is the Super/Windows key. See [the Niri configuration](modules/features/software/niri/config.kdl) for the full bindings.
+On this desktop, `Mod` is the Super/Windows key. See [the Umbriel configuration](modules/features/software/umbriel/config.toml) for the full bindings.
 
 | Shortcut | Action |
 | --- | --- |
-| `Mod + Return` or `Mod + T` | Open Kitty |
+| `Mod + Return` | Open Kitty |
+| `Mod` (tap) | Noctalia launcher |
+| `Print` / `Mod + Print` / `Alt + Print` | Screenshot region / screen / window |
+| `Mod + Shift + /` | Keybind cheatsheet |
 | `Mod + O` | Toggle overview |
 | `Mod + Q` | Close the focused window |
 | `Mod + H / J / K / L` | Focus left / down / up / right |
-| `Mod + Ctrl + H / J / K / L` | Move a column or window |
-| `Mod + Shift + /` | Show the shortcut overlay |
+| `Mod + Shift + Arrows` | Move a column or window |
 
 ## Customization
 
@@ -174,7 +176,7 @@ myConfig.shell.noctalia = true;     # Shell and guarded integrations
 myConfig.isUnderVoltEnabled = false; # Disable custom CPU undervolting/limits
 ```
 
-Niri’s configuration is linked to the checkout, and Noctalia settings are synchronized with repository files. Keep the checkout at the path declared by `[user]` and review desktop-generated changes before committing. Disabling Noctalia requires arranging any replacement shell or desktop components yourself.
+Umbriel’s configuration is linked to the checkout, and Noctalia settings are synchronized with repository files. Keep the checkout at the path declared by `[user]` and review desktop-generated changes before committing. Disabling Noctalia requires arranging any replacement shell or desktop components yourself.
 
 ### Update pinned inputs
 
@@ -216,7 +218,7 @@ If Python is unavailable before activation, enter `nix-shell -p python3` to run 
 | A new module is missing | Add the source file to Git and import its module in the host configuration. |
 | A desktop cache is unavailable | Retry later or use `nix-switch --allow-source-builds` if you are prepared to compile. |
 | Rebuild terminal closes | The helper runs in `nix-switch.service`; reconnect and use `nix-switch --status` or `--logs`. |
-| Login succeeds but the screen stays black | Inspect `journalctl -b -u display-manager` and `journalctl --user -b`. Keep Niri on the system package dependency set (`pkgs.niri-unstable` here) so graphics libraries match the installed driver. |
+| Login succeeds but the screen stays black | Inspect `journalctl -b -u display-manager` and `journalctl --user -b`. Run `umbriel config validate` to check the compositor configuration. |
 | Low disk space | Run `df -h /nix/store` and `nix-clean`. `nix-clean -d` also deletes old generations and their rollback options. |
 
 To return to the previous system generation from a working terminal:

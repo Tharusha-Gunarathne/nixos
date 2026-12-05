@@ -1,127 +1,103 @@
-{inputs, ...}: {
-  flake.nixosModules.boot = {pkgs, ...}: let
-    refindPin = inputs.sources.sourcePins.refindRegularDark;
-    regularDarkTheme = pkgs.fetchFromGitHub refindPin;
+{localConfig, ...}: {
+  flake.nixosModules.boot = {
+    lib,
+    pkgs,
+    ...
+  }: let
+    # Windows lives on its own ESP on the other NVMe drive. Limine cannot
+    # auto-detect it, so chainload bootmgfw.efi by that partition's GPT
+    # PARTUUID (find it with: lsblk -o NAME,PARTTYPENAME,PARTUUID).
+    windowsEsp = (localConfig.storage or {}).windows_esp_partuuid or "";
 
-    themeName = "rEFInd-Regular-Dark";
-    nixosIcon = "${pkgs.nixos-icons}/share/icons/hicolor/256x256/apps/nix-snowflake.png";
-    # Clearly larger than theme defaults.
-    bigIconSize = 256;
-    smallIconSize = 96;
-    # Keep Windows auto-detected, but override which icon it uses.
-    windowsIconSource = "os_win11.png";
-    refindConf = pkgs.writeText "refind.conf" ''
-      icons_dir themes/rEFInd-Regular-Dark/icons
-      big_icon_size ${toString bigIconSize}
-      small_icon_size ${toString smallIconSize}
-      banner themes/rEFInd-Regular-Dark/icons/bg_dark.png
-      selection_big themes/rEFInd-Regular-Dark/icons/selection_dark-big.png
-      selection_small themes/rEFInd-Regular-Dark/icons/selection_dark-small.png
-      font themes/rEFInd-Regular-Dark/fonts/source-code-pro-extralight-14.png
-      hideui singleuser,hints
+    # Catppuccin Frappé (pink accent), from github.com/catppuccin/limine.
+    frappe = {
+      base = "303446";
+      surface2 = "626880";
+      text = "c6d0f5";
+      pink = "f4b8e4";
+      red = "e78284";
+      green = "a6d189";
+      yellow = "e5c890";
+      blue = "8caaee";
+      teal = "81c8be";
+    };
 
-      scanfor manual,internal,external,optical
-      scan_all_linux_kernels false
-      dont_scan_dirs EFI/nixos,EFI/systemd,EFI/refind,EFI/BOOT
-      dont_scan_files systemd-bootx64.efi,BOOTX64.EFI,grubx64.efi,shimx64.efi,mmx64.efi
-      use_nvram false
-      timeout 8
-      default_selection "NixOS,Windows"
-
-      menuentry "NixOS" {
-        icon /EFI/refind/themes/rEFInd-Regular-Dark/icons/os_nixos.png
-        loader /EFI/systemd/systemd-bootx64.efi
-      }
-    '';
+    # Recreates catppuccin/limine's preview art: four parallel diagonal
+    # bands in the Latte, Frappé, Macchiato and Mocha base colours. Rendered
+    # at the panel's native 2560x1600 so it is never scaled.
+    width = 2560;
+    height = 1600;
+    band = i: let
+      top = width * i / 4 + width / 8;
+      bottom = width * i / 4 - width / 8;
+    in "polygon ${toString top},0 ${toString width},0 ${toString width},${toString height} ${toString bottom},${toString height}";
+    wallpaper =
+      pkgs.runCommand "catppuccin-limine-stripes.png" {
+        nativeBuildInputs = [pkgs.imagemagick];
+      } ''
+        magick -size ${toString width}x${toString height} xc:'#eff1f5' \
+          -fill '#303446' -draw '${band 1}' \
+          -fill '#24273a' -draw '${band 2}' \
+          -fill '#1e1e2e' -draw '${band 3}' \
+          -strip PNG24:$out
+      '';
   in {
     hardware.uinput.enable = true;
     boot.kernelModules = ["uinput"];
 
     boot.loader = {
+      timeout = 5;
+
       efi = {
         canTouchEfiVariables = true;
         efiSysMountPoint = "/boot";
       };
 
       grub.enable = false;
-      systemd-boot.enable = true;
-      systemd-boot.configurationLimit = 10;
-      refind.enable = false;
-    };
+      systemd-boot.enable = false;
 
-    system.activationScripts.refindManualLauncher.text = ''
-      set -eu
+      limine = {
+        enable = true;
+        enableNg = true;
+        efiSupport = true;
+        maxGenerations = 10;
+        # Kernel cmdline editing allows init=/bin/sh root access.
+        enableEditor = false;
 
-      refindShare="${pkgs.refind}/share/refind"
-      refindDir="/boot/EFI/refind"
-      themeDir="$refindDir/themes/${themeName}"
+        style = {
+          wallpapers = [wallpaper];
+          wallpaperStyle = "stretched";
 
-      install -d -m 0755 "$refindDir"
-      install -d -m 0755 "$themeDir"
+          interface = {
+            resolution = "${toString width}x${toString height}";
+            branding = "";
+            brandingColor = frappe.pink;
+            helpColor = frappe.pink;
+            helpColorBright = frappe.pink;
+          };
 
-      cp -f "$refindShare/refind_x64.efi" "$refindDir/refind_x64.efi"
-      cp -f "$refindShare/refind_x64.efi" "$refindDir/BOOTX64.EFI"
-      cp -r -f "$refindShare/fonts" "$refindDir/"
-      cp -r -f "$refindShare/icons" "$refindDir/"
+          graphicalTerminal = with frappe; {
+            # 8x16 font doubled, so the menu matches the 1280x800 preview.
+            font.scale = "2x2";
+            palette = "${base};${red};${green};${yellow};${blue};${pink};${teal};${text}";
+            brightPalette = "${surface2};${red};${green};${yellow};${blue};${pink};${teal};${text}";
+            foreground = text;
+            brightForeground = text;
+            # Fully transparent text cells: draw straight onto the stripes
+            # instead of Limine's default dimmed box.
+            background = "ff${base}";
+            brightBackground = surface2;
+            margin = 0;
+            marginGradient = 0;
+          };
+        };
 
-      ${pkgs.coreutils}/bin/rm -rf "$themeDir"
-      install -d -m 0755 "$themeDir"
-      cp -r -f "${regularDarkTheme}/." "$themeDir/"
-
-      # Theme switch cleanup: remove old Nord assets from previous generations.
-      ${pkgs.coreutils}/bin/rm -rf "$refindDir/themes/nord"
-
-      ${pkgs.coreutils}/bin/rm -f "$themeDir/icons/os_nixos.png" "$themeDir/icons/os_nixos-alt.png"
-      cp -f "${nixosIcon}" "$themeDir/icons/os_nixos.png"
-      cp -f "${nixosIcon}" "$themeDir/icons/os_nixos-alt.png"
-
-      if [ -f "$themeDir/icons/${windowsIconSource}" ]; then
-        cp -f "$themeDir/icons/${windowsIconSource}" "$themeDir/icons/os_win.png"
-        cp -f "$themeDir/icons/${windowsIconSource}" "$themeDir/icons/os_win8.png"
-      fi
-
-      install -d -m 0755 "$refindDir/vars"
-      ${pkgs.coreutils}/bin/rm -f "$refindDir/vars/ShowTools" "$refindDir/vars/HiddenTols"
-
-      cp -f "${refindConf}" "$refindDir/refind.conf"
-
-      # Register rEFInd in UEFI boot entries if not already present.
-      if ! ${pkgs.efibootmgr}/bin/efibootmgr | grep -q "rEFInd"; then
-        DISK=$(${pkgs.util-linux}/bin/lsblk -no pkname $(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /boot) | head -1)
-        PART=$(${pkgs.util-linux}/bin/lsblk -no MAJ:MIN $(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /boot) | cut -d: -f2)
-        ${pkgs.efibootmgr}/bin/efibootmgr --create \
-          --disk "/dev/$DISK" \
-          --part "$PART" \
-          --label "rEFInd" \
-          --loader '\EFI\refind\refind_x64.efi' \
-          --quiet || true
-      fi
-    '';
-
-    systemd.services.refind-efi-register = {
-      description = "Register rEFInd in UEFI boot entries";
-      wantedBy = ["multi-user.target"];
-      after = ["local-fs.target"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
+        extraEntries = lib.optionalString (windowsEsp != "") ''
+          /Windows
+              protocol: efi
+              path: guid(${windowsEsp}):/EFI/Microsoft/Boot/bootmgfw.efi
+        '';
       };
-      script = ''
-        if ! ${pkgs.efibootmgr}/bin/efibootmgr | grep -q "rEFInd"; then
-          DISK=$(${pkgs.util-linux}/bin/lsblk -no pkname \
-            $(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /boot) | head -1)
-          PART=$(${pkgs.util-linux}/bin/lsblk -no PARTN \
-            $(${pkgs.util-linux}/bin/findmnt -n -o SOURCE /boot))
-          ${pkgs.efibootmgr}/bin/efibootmgr --create \
-            --disk "/dev/$DISK" \
-            --part "$PART" \
-            --label "rEFInd" \
-            --loader '\EFI\refind\refind_x64.efi'
-          echo "rEFInd registered in UEFI."
-        else
-          echo "rEFInd already registered, skipping."
-        fi
-      '';
     };
   };
 }

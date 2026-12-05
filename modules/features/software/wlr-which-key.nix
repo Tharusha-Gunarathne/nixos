@@ -32,7 +32,7 @@
     wk-apps = mkMenu {
       name = "wk-apps";
       entries = [
-        { key = "n"; desc = "Nautilus"; cmd = "nautilus"; }
+        { key = "e"; desc = "Luciole";  cmd = "luciole"; }
         { key = "v"; desc = "VS Code";  cmd = "code"; }
         { key = "b"; desc = "Edge";     cmd = "edge-default-launcher"; }
         { key = "f"; desc = "Ferdium";  cmd = "ferdium"; }

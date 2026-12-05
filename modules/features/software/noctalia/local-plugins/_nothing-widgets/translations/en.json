@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "poll_seconds": {
+      "label": "Refresh every (seconds)",
+      "description": "How often battery levels are read"
+    },
+    "refresh_minutes": {
+      "label": "Refresh every (minutes)",
+      "description": "How often contributions are fetched from GitHub"
+    },
+    "weeks": {
+      "label": "Weeks shown",
+      "description": "Number of most recent weeks in the grid"
+    },
+    "show_gpu": {
+      "label": "Show GPU",
+      "description": "Also sample the graphics card (wakes a sleeping dGPU)"
+    },
+    "use_24h": {
+      "label": "24-hour time",
+      "description": "Off shows 12-hour time with AM/PM"
+    },
+    "timezone": {
+      "label": "Time zone",
+      "description": "IANA zone such as Europe/London for a world clock; empty for local time"
+    },
+    "image_path": {
+      "label": "Photo",
+      "description": "Image file to show"
+    },
+    "text": {
+      "label": "Note text",
+      "description": "What the note says"
+    },
+    "focus_minutes": {
+      "label": "Focus minutes",
+      "description": "Length of a focus round"
+    },
+    "break_minutes": {
+      "label": "Break minutes",
+      "description": "Length of a break"
+    },
+    "lights": {
+      "label": "Lights",
+      "description": "Number of glyph light strips"
+    },
+    "mode": {
+      "label": "Show",
+      "description": "Clock or smiley on the matrix",
+      "options": {
+        "clock": "Clock",
+        "smiley": "Smiley"
+      }
+    },
+    "animal": {
+      "label": "Pet",
+      "description": "Which pet peeks over the edge",
+      "options": {
+        "cat": "Cat",
+        "dog": "Dog",
+        "hamster": "Hamster",
+        "robo": "Robot"
+      }
+    },
+    "card": {
+      "label": "Card",
+      "description": "Draw the pet on a card instead of bare on the desktop"
+    },
+    "accent_color": {
+      "label": "Accent colour",
+      "description": "Colour for rings, dots and highlights; a theme colour follows the wallpaper"
+    },
+    "corner_radius": {
+      "label": "Corner radius",
+      "description": "Roundness of the background card in pixels"
+    }
+  }
+}

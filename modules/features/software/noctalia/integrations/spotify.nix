@@ -16,7 +16,7 @@
     spicetifyColorHook = pkgs.writeShellScriptBin "spicetify-noctalia-color-hook" ''
       set -euo pipefail
       PGREP="${pkgs.procps}/bin/pgrep"
-      NIRI="${pkgs.niri}/bin/niri"
+      UMBRIEL="${lib.getExe config.programs.umbriel.package}"
       JQ="${pkgs.jq}/bin/jq"
       WTYPE="${pkgs.wtype}/bin/wtype"
       RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/tmp}"
@@ -34,12 +34,12 @@
       trap 'rmdir "$LOCK_DIR"' EXIT
 
       reload_spotify_window() {
-        focused_id="$($NIRI msg -j focused-window 2>/dev/null | $JQ -r '.id // empty' || true)"
-        spotify_id="$($NIRI msg -j windows 2>/dev/null | $JQ -r 'map(select((((.app_id // "") | ascii_downcase | test("spotify")) or ((.title // "") | ascii_downcase | test("spotify")))) ) | first | .id // empty' || true)"
+        focused_id="$($UMBRIEL focused-window --json 2>/dev/null | $JQ -r '.id // empty' || true)"
+        spotify_id="$($UMBRIEL windows --json 2>/dev/null | $JQ -r 'map(select((((.app_id // "") | ascii_downcase | test("spotify")) or ((.title // "") | ascii_downcase | test("spotify")))) ) | first | .id // empty' || true)"
 
         if [ -n "$spotify_id" ]; then
           if [ "$focused_id" != "$spotify_id" ]; then
-            $NIRI msg action focus-window --id "$spotify_id" >/dev/null 2>&1 || true
+            $UMBRIEL msg window-focus "$spotify_id" >/dev/null 2>&1 || true
           fi
 
           # Tiny delay so key event lands after focus transition.
@@ -47,7 +47,7 @@
           $WTYPE -k F5 >/dev/null 2>&1 || true
 
           if [ -n "$focused_id" ] && [ "$focused_id" != "$spotify_id" ]; then
-            $NIRI msg action focus-window --id "$focused_id" >/dev/null 2>&1 || true
+            $UMBRIEL msg window-focus "$focused_id" >/dev/null 2>&1 || true
           fi
         fi
       }

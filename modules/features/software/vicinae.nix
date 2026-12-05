@@ -1,12 +1,45 @@
-{inputs, ...}: {
+{
+  inputs,
+  localConfig,
+  ...
+}: {
   flake.nixosModules.vicinae = {
     config,
+    lib,
     pkgs,
     ...
   }: let
     username = config.myConfig.primaryUser;
     shell = config.myConfig.shell;
     vicinaePackage = inputs.vicinae.vicinae-main.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+    # Hidden apps: removed from every Vicinae search, reachable only through
+    # the reveal command plus a secret phrase. Kept in the gitignored
+    # .env.local so the public repo does not list them.
+    #   [vicinae]
+    #   hidden_apps = ["steam"]            # desktop IDs without ".desktop"
+    #   reveal_title = "Unlock"            # innocuous name of the command
+    #   reveal_phrase_sha256 = "<hash>"    # printf %s 'phrase' | sha256sum
+    vicinaeLocal = localConfig.vicinae or {};
+    hiddenApps = vicinaeLocal.hidden_apps or [];
+    revealHash = vicinaeLocal.reveal_phrase_sha256 or "";
+    revealTitle = vicinaeLocal.reveal_title or "Unlock";
+    revealEnabled = hiddenApps != [] && revealHash != "";
+
+    revealScript = pkgs.writeShellScript "vicinae-reveal" ''
+      # @vicinae.schemaVersion 1
+      # @vicinae.title ${revealTitle}
+      # @vicinae.mode silent
+      # @vicinae.icon 🔒
+      # @vicinae.argument1 { "type": "password", "placeholder": "phrase" }
+      set -eu
+      PATH=${lib.makeBinPath [pkgs.coreutils vicinaePackage]}:$PATH
+      hash=$(printf %s "$1" | sha256sum | cut -d" " -f1)
+      [ "$hash" = "${revealHash}" ] || exit 0
+      app=$(printf '%s\n' ${lib.escapeShellArgs hiddenApps} \
+        | vicinae dmenu -n "${revealTitle}" -p "Hidden apps" --no-quick-look) || exit 0
+      [ -n "$app" ] && exec vicinae app launch "$app.desktop"
+    '';
   in {
     environment.systemPackages = with pkgs; [
       cliphist  # clipboard history backend used by Noctalia and Vicinae
@@ -28,6 +61,11 @@
       imports = [inputs.vicinae.vicinae-main.homeManagerModules.default];
 
       systemd.user.services.vicinae.Service.UnsetEnvironment = ["LD_LIBRARY_PATH"];
+
+      # Vicinae scans $XDG_DATA_HOME/vicinae/scripts for script commands.
+      xdg.dataFile."vicinae/scripts/reveal.sh" = lib.mkIf revealEnabled {
+        source = revealScript;
+      };
       programs.vicinae = {
         enable = true;
         package = vicinaePackage;
@@ -52,6 +90,7 @@
               preferences = {
                 defaultAction = "launch";
               };
+              entrypoints = lib.genAttrs hiddenApps (_: {enabled = false;});
             };
             clipboard = {
               entrypoints = {
@@ -94,7 +133,6 @@
             exts.noctalia-shell-wallpaper-selector
             exts.fuzzy-files
             exts.it-tools
-            exts.niri
             exts.port-killer
             exts.brotab
             exts.vscode-recents

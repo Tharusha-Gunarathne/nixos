@@ -239,5 +239,13 @@
         ]
       }
     }
+  },
+  "codexSkills": {
+    "_comment": "Which shared skills are linked into ~/.codex/skills. Codex lists only about 2% of its context window of skill names and descriptions; with every shared skill it dropped all descriptions and left 160 skills out. Gets: skills called in the last usedDays days (Claude transcripts), plus 'include' globs, minus 'exclude' globs. Skills made in Codex always stay. Remove this block to link every skill again. Only links change; no skill is deleted.",
+    "usedDays": 90,
+    "include": [
+      "lib-*"
+    ],
+    "exclude": []
   }
 }

@@ -1,0 +1,13 @@
+  native-path:          /org/bluez/hci0/dev_AA_BB_CC_DD_EE_01
+  model:                WH-1000XM4
+  power supply:         no
+  updated:              Sat 05 Dec 2026 10:00:00 AM +0530 (5 seconds ago)
+  has history:          yes
+  has statistics:       yes
+  headset
+    present:             yes
+    rechargeable:        yes
+    state:               discharging
+    warning-level:       none
+    percentage:          70%
+    icon-name:          'battery-good-symbolic'

@@ -1,0 +1,20 @@
+local T = require("./t.luau")
+local tf = require("../lib/timefmt.luau")
+-- formats_12h_24h
+T.eq(tf.hm(0, 5, true), "00:05", "24h midnight")
+T.eq(tf.hm(13, 7, true), "13:07", "24h afternoon")
+T.eq(tf.hm(13, 7, false), "01:07", "12h afternoon")
+T.eq(tf.hm(0, 0, false), "12:00", "12h midnight is 12")
+T.eq(tf.hm(12, 30, false), "12:30", "12h noon stays 12")
+T.eq(tf.ampm(0), "AM", "midnight AM")
+T.eq(tf.ampm(12), "PM", "noon PM")
+-- analog angles
+T.eq(tf.handAngles(3, 0).hour, 90, "03:00 hour hand at 90")
+T.eq(tf.handAngles(3, 0).minute, 0, "03:00 minute hand at 0")
+T.eq(tf.handAngles(9, 30).hour, 285, "09:30 hour hand moves half a step")
+T.eq(tf.handAngles(9, 30).minute, 180, "30 minutes at 180")
+-- city label for world mode
+T.eq(tf.city("Europe/London"), "LONDON", "city from tz")
+T.eq(tf.city("America/New_York"), "NEW YORK", "underscores become spaces")
+T.eq(tf.city(""), nil, "local time has no city")
+T.done("clock_test")

@@ -10,6 +10,7 @@
       self.nixosModules.python
       self.nixosModules.vscode
       self.nixosModules.adb
+      self.nixosModules.arduino
       self.nixosModules.lamp
       self.nixosModules.neovim
     ];
@@ -21,6 +22,7 @@
       gdb
       pkg-config
       nil # nix language server
+      javaPackages.compiler.temurin-bin.jre-25
     ];
 
     home-manager.users.${config.myConfig.primaryUser} = {pkgs, ...}: {
@@ -53,6 +55,8 @@
         claude-code
         codex
 
+        antlr
+        
         # Miscellaneous
         lmstudio
       ];
