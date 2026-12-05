@@ -29,7 +29,17 @@ local function atlas()
       noctalia.json.encode({ kind = "radial_set", size = SIZE, bars = BARS, levels = LEVELS, scale = 2,
         colours = { on = accent } }), "--output", want }, function(res)
       if building == want then building = nil end
-      if res.exitCode == 0 then prefix = want; update() else noctalia.log("visualizer atlas failed: " .. (res.stderr or "")) end
+      if res.exitCode == 0 then
+        prefix = want
+        -- Drop bar sets made for earlier accent colours or sizes.
+        local keep = string.match(want, "[^/]+$")
+        for _, f in noctalia.listDir(dir) or {} do
+          if string.sub(f, 1, 4) == "viz-" and string.sub(f, 1, #keep + 1) ~= keep .. "-" then
+            noctalia.removeFile(dir .. "/" .. f)
+          end
+        end
+        update()
+      else noctalia.log("visualizer atlas failed: " .. (res.stderr or "")) end
     end, 60000)
   end
   return prefix

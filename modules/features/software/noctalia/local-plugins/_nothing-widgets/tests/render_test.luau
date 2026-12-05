@@ -21,4 +21,20 @@ for i = 1, 64 do big.values[i] = i / 64 end
 local t0 = os.clock()
 for _ = 1, 200 do render.cacheKey(big) end
 T.ok(os.clock() - t0 < 0.25, "200 keys of a 64-value spec under 250 ms (took " .. (os.clock() - t0) .. ")")
+-- F1 quantize: ring values that light the same number of dots share a key
+local a = render.normalize({ kind = "ring", value = 0.51, dots = 36, size = 64, colours = {} })
+local b = render.normalize({ kind = "ring", value = 0.50, dots = 36, size = 64, colours = {} })
+T.eq(render.cacheKey(a), render.cacheKey(b), "0.50 and 0.51 both light 18 of 36 dots: same key")
+local c = render.normalize({ kind = "ring", value = 0.60, dots = 36, size = 64, colours = {} })
+T.ok(render.cacheKey(a) ~= render.cacheKey(c), "more dots lit: new key")
+T.eq(render.normalize({ kind = "analog", hour = 3, minute = 7, colours = {} }).minute, 7, "non-ring specs untouched")
+-- F2 stale files: everything for this key except the current file
+local files = { "i1-ring-cpu-aaaa.png", "i1-ring-cpu-bbbb.png", "i1-ring-mem-cccc.png", "i2-ring-cpu-dddd.png", "github.json" }
+local stale = render.stale(files, "ring-cpu", "i1-ring-cpu-bbbb.png")
+table.sort(stale)
+T.eq(#stale, 2, "old cpu rings of any instance are stale")
+T.eq(stale[1], "i1-ring-cpu-aaaa.png", "older file of this instance")
+T.eq(stale[2], "i2-ring-cpu-dddd.png", "file from a previous session")
+-- F4 instance: each script load gets its own token, not the shared "w"
+T.ok(render.INSTANCE ~= "w" and string.match(render.INSTANCE, "^[0-9a-f]+$") ~= nil, "random hex instance")
 T.done("render_test")

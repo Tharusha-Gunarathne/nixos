@@ -14,6 +14,14 @@ end
 
 local s = noctalia.state.get("pomodoro") or pomo.new(cfg())
 
+-- Another placement of this widget shares the timer: follow its changes.
+noctalia.state.watch("pomodoro", function(v)
+  if type(v) == "table" and v ~= s then
+    s = v
+    update()
+  end
+end)
+
 local function set(n)
   s = n
   noctalia.state.set("pomodoro", s)
@@ -28,10 +36,11 @@ function update()
   end
   local n = pomo.tick(s, now)
   if n ~= s then
+    local notify = (noctalia.state.get("pomodoro") or {}).startedAt ~= n.startedAt
     s = n
     noctalia.state.set("pomodoro", s)
-    noctalia.notify(s.phase == "rest" and "Focus done" or "Break over",
-      s.phase == "rest" and "Take a break." or "Back to focus.")
+    if notify then noctalia.notify(s.phase == "rest" and "Focus done" or "Break over",
+      s.phase == "rest" and "Take a break." or "Back to focus.") end
   end
   desktopWidget.setWantsSecondTicks(s.running)
   local left = pomo.remaining(s, now)

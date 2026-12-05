@@ -52,6 +52,27 @@ class RingTest(unittest.TestCase):
         self.assertEqual(blobs(img, (0, 255, 0)), 0)
 
 
+class AtomicWriteTest(unittest.TestCase):
+    def test_writes_via_temp_then_replace(self):
+        sys.path.insert(0, str(RENDER.parent))
+        import render as r
+        saved = []
+        real_save = Image.Image.save
+        def spy(img, fp, *a, **k):
+            saved.append(str(fp))
+            return real_save(img, fp, *a, **k)
+        out = pathlib.Path(tempfile.mkdtemp()) / "o.png"
+        Image.Image.save = spy
+        try:
+            r.main(["--request", json.dumps({"kind": "ring", "value": 0.5, "dots": 8, "size": 32,
+                                             "colours": {"on": "#ff0000"}}), "--output", str(out)])
+        finally:
+            Image.Image.save = real_save
+        self.assertTrue(saved and all(p.endswith(".tmp.png") for p in saved), saved)
+        self.assertTrue(out.exists())
+        self.assertEqual(list(out.parent.glob("*.tmp.png")), [])
+
+
 class AnalogTest(unittest.TestCase):
     def test_analog_hands(self):
         # 03:00 -> hour hand points right (90 deg): probe a pixel on the

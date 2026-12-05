@@ -12,6 +12,7 @@ Kinds:
 import argparse
 import json
 import math
+import os
 import sys
 
 from PIL import Image, ImageColor, ImageDraw
@@ -24,6 +25,13 @@ def colour(value, default="#ffffff"):
         return ImageColor.getrgb(value or default)
     except ValueError:
         return ImageColor.getrgb(default)
+
+
+def save_atomic(img, path):
+    """The shell may read the PNG at any moment; never expose a partial file."""
+    tmp = f"{path}.{os.getpid()}.tmp.png"
+    img.save(tmp)
+    os.replace(tmp, path)
 
 
 def canvas(size, scale, ss=SS):
@@ -115,7 +123,7 @@ def radial_set(req, output):
     for i in range(bars):
         for lvl in range(levels):
             frac = 0.12 + 0.88 * lvl / (levels - 1)
-            radial_bar(size, scale, bars, i, frac, on).save(f"{output}-{i}-{lvl}.png")
+            save_atomic(radial_bar(size, scale, bars, i, frac, on), f"{output}-{i}-{lvl}.png")
     return bars * levels
 
 
@@ -136,7 +144,7 @@ def main(argv):
         print(f"unknown kind {req.get('kind')!r}", file=sys.stderr)
         return 2
     img = kind(req)
-    img.save(args.output)
+    save_atomic(img, args.output)
     print(json.dumps({"width": req["size"], "height": req["size"]}))
     return 0
 

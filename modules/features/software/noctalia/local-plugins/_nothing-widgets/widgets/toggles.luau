@@ -79,5 +79,7 @@ function update()
   draw()
 end
 
-noctalia.setUpdateInterval(4000)
+-- State changes come from clicks here (re-polled at once) or elsewhere;
+-- 20 s keeps the background cost to four short commands per 20 s.
+noctalia.setUpdateInterval(20000)
 update()
