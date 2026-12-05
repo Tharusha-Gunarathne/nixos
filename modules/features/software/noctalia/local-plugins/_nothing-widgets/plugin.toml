@@ -20,3 +20,25 @@ description_key = "settings.poll_seconds.description"
 default = 60
 min = 15
 max = 600
+
+[[desktop_widget]]
+id = "github"
+entry = "widgets/github.luau"
+
+[[desktop_widget.setting]]
+key = "refresh_minutes"
+type = "int"
+label_key = "settings.refresh_minutes.label"
+description_key = "settings.refresh_minutes.description"
+default = 30
+min = 10
+max = 1440
+
+[[desktop_widget.setting]]
+key = "weeks"
+type = "int"
+label_key = "settings.weeks.label"
+description_key = "settings.weeks.description"
+default = 53
+min = 8
+max = 53

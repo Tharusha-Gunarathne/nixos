@@ -3,6 +3,14 @@
     "poll_seconds": {
       "label": "Refresh every (seconds)",
       "description": "How often battery levels are read"
+    },
+    "refresh_minutes": {
+      "label": "Refresh every (minutes)",
+      "description": "How often contributions are fetched from GitHub"
+    },
+    "weeks": {
+      "label": "Weeks shown",
+      "description": "Number of most recent weeks in the grid"
     }
   }
 }

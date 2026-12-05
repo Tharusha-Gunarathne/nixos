@@ -55,7 +55,8 @@ widget_order = [
     "desktop-widget-0000000000000004",
     "desktop-widget-0000000000000005",
     "desktop-widget-0000000000000006",
-    "desktop-widget-0000000000000007"
+    "desktop-widget-0000000000000007",
+    "desktop-widget-0000000000000008"
 ]
 
     [desktop_widgets.grid]
@@ -185,6 +186,20 @@ widget_order = [
     type = "REDACTED-USERNAME/nothing-widgets:devices"
 
         [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000008]
+    box_height = 150.0
+    box_width = 480.0
+    cx = 1400.0
+    cy = 430.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:github"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000008.settings]
         background = false
 
 [dock]

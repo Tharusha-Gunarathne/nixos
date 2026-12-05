@@ -24,6 +24,26 @@ while IFS= read -r -d '' f; do
 done < <(find "$ROOT" -name '*.luau' -not -path '*/tests/*' -print0)
 
 find "$TMP" -name '*.luau' -exec sed -i -E 's/require\("([^"]+)\.luau"\)/require("\1")/g' {} +
+# Luau CLI has no io/json: turn each fixtures/<name>.json into a module
+# tests/fixture_<name>.luau returning the decoded value as a Luau table.
+for j in "$TMP"/tests/fixtures/*.json; do
+  [ -e "$j" ] || continue
+  python3 -I - "$j" "$TMP/tests/fixture_$(basename "$j" .json).luau" <<'PY'
+import json, sys
+def lua(v):
+    if isinstance(v, bool): return "true" if v else "false"
+    if v is None: return "nil"
+    if isinstance(v, (int, float)): return repr(v)
+    if isinstance(v, str): return json.dumps(v)
+    if isinstance(v, list): return "{" + ",".join(lua(x) for x in v) + "}"
+    return "{" + ",".join("[" + json.dumps(k) + "]=" + lua(x) for k, x in v.items()) + "}"
+try:
+    data = json.load(open(sys.argv[1]))
+except ValueError:
+    sys.exit(0)  # line-delimited busctl output: Python tests only
+open(sys.argv[2], "w").write("return " + lua(data) + "\n")
+PY
+done
 n=0
 for t in "$TMP"/tests/*_test.luau; do
   [ -e "$t" ] || continue
