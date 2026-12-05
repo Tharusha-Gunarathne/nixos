@@ -11,17 +11,24 @@
     # Opens required firewall ports and installs the kdeconnect package.
     programs.kdeconnect.enable = true;
 
-    # Route only the RemoteDesktop interface to the bridge under niri.
-    # Everything else (screencast, notifications, secrets, etc.) keeps
-    # using whatever's already configured (niri-flake / flatpak.nix).
-    xdg.portal.config.niri."org.freedesktop.impl.portal.RemoteDesktop" =
-      lib.mkForce ["hypr-kdeconnect"];
+    # Noctalia phone-operate plugin shells out to gdbus for KDE Connect
+    # devices and scrcpy for screen casting; without gdbus it shows no devices.
+    environment.systemPackages = [(lib.getBin pkgs.glib) pkgs.scrcpy];
+
+    # Route the RemoteDesktop interface to the bridge under umbriel. This
+    # file shadows the packaged umbriel-portals.conf, so its defaults
+    # (umbriel/gtk, Luciole file chooser) are repeated here.
+    xdg.portal.config.umbriel = {
+      default = ["umbriel" "gtk"];
+      "org.freedesktop.impl.portal.FileChooser" = ["luciole" "gtk"];
+      "org.freedesktop.impl.portal.RemoteDesktop" = ["hypr-kdeconnect"];
+    };
 
     home-manager.users.${username} = {...}: {
       # Ensures kdeconnectd runs in the user session on non-KDE desktops.
       services.kdeconnect.enable = true;
 
-      # RemoteDesktop portal bridge — makes remote input work under niri.
+      # RemoteDesktop portal bridge — makes remote input work under umbriel.
       home.packages = [bridge];
 
       xdg.dataFile."xdg-desktop-portal/portals/hypr-kdeconnect.portal".source = "${bridge}/share/xdg-desktop-portal/portals/hypr-kdeconnect.portal";

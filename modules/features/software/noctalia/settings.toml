@@ -1,4 +1,4 @@
-config_version = 16
+config_version = 20
 
 [backdrop]
 enabled = true
@@ -17,7 +17,7 @@ color = "primary"
 end = [ "tray", "toggle", "network", "bluetooth", "volume", "brightness", "battery", "control-center" ]
 font_weight = 400
 radius = 10
-start = [ "wallpaper", "sysmon", "widget", "media", "bar" ]
+start = [ "wallpaper", "sysmon", "widget", "media" ]
 thickness = 32
 
 [calendar]
@@ -46,6 +46,7 @@ type = "power_profile"
 type = "dark_mode"
 
 [desktop_widgets]
+enabled = false
 schema_version = 2
 widget_order = [
     "desktop-widget-0000000000000001",
@@ -63,11 +64,11 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000001]
     box_height = 352.0
     box_width = 536.0
-    cx = 841.4998779296875
-    cy = 405.5
+    cx = 841.0069580078125
+    cy = 405.11996459960938
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "clock"
 
@@ -81,11 +82,11 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000002]
     box_height = 112.0
     box_width = 440.0
-    cx = 853.5
-    cy = 565.5
+    cx = 853.0
+    cy = 564.969970703125
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "clock"
 
@@ -101,12 +102,12 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000003]
     box_height = 192.0
     box_width = 208.0
-    cx = 1568.499755859375
-    cy = 669.5
+    cx = 1567.5809326171875
+    cy = 668.87255859375
     enabled = false
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "media_player"
 
@@ -118,12 +119,12 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000004]
     box_height = 0.0
     box_width = 0.0
-    cx = 1567.0
-    cy = 847.20001220703125
+    cx = 1566.08203125
+    cy = 846.406005859375
     enabled = false
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "sysmon"
 
@@ -135,12 +136,12 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000005]
     box_height = 0.0
     box_width = 0.0
-    cx = 1567.0
-    cy = 980.70001220703125
+    cx = 1566.08203125
+    cy = 979.7808837890625
     enabled = false
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "weather"
 
@@ -154,13 +155,12 @@ background_opacity = 0.74999998323619366
 border = "on_secondary"
 border_width = 1.0
 cross_axis_padding = 2
-enabled = true
 icon_size = 44
 inactive_opacity = 0.89999997988343239
 item_spacing = 5
 magnification_scale = 1.5000000074505806
 main_axis_padding = 10
-pinned = [ "microsoft-edge", "org.gnome.Nautilus", "ferdium", "lotion", "spotify", "kitty" ]
+pinned = [ "microsoft-edge", "dev.noctalia.luciole", "ferdium", "lotion", "spotify", "kitty" ]
 show_dots = true
 
 [location]
@@ -209,6 +209,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -216,11 +218,11 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 853.5
-    cy = 846.5
+    cx = 853.0
+    cy = 845.7066650390625
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "login_box"
 
@@ -231,6 +233,8 @@ widget_order = [
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -238,11 +242,11 @@ widget_order = [
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
     box_height = 80.0
     box_width = 288.0
-    cx = 853.5
-    cy = 245.49998474121094
+    cx = 853.0
+    cy = 245.2698974609375
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "clock"
 
@@ -259,11 +263,11 @@ widget_order = [
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
     box_height = 288.0
     box_width = 304.0
-    cx = 853.5
-    cy = 453.49996948242188
+    cx = 853.0
+    cy = 453.074951171875
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "sticker"
 
@@ -278,11 +282,11 @@ widget_order = [
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000003]
     box_height = 48.0
     box_width = 288.0
-    cx = 853.5
-    cy = 637.5
+    cx = 853.0
+    cy = 636.90252685546875
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "label"
 
@@ -299,11 +303,11 @@ widget_order = [
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000004]
     box_height = 64.0
     box_width = 352.0
-    cx = 853.5
-    cy = 165.5
+    cx = 853.0
+    cy = 165.34489440917969
     output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
+    placement_height = 1066.0
+    placement_width = 1706.0
     rotation = 0.0
     type = "clock"
 
@@ -347,14 +351,15 @@ enabled = [
     "noctalia/notes",
     "alexander/screen-toolkit",
     "noctalia/timer",
-    "raycursive/niri-displays",
     "icefish/phone-operate",
     "kenn/keybind-cheatsheet",
-    "REDACTED-USERNAME/hotspot"
+    "REDACTED-USERNAME/hotspot",
+    "noctalia/wallpaper_depth"
 ]
 
 [shell]
 avatar_path = "REDACTED-HOME/avatar.png"
+corner_radius_scale = 1.0500000156462193
 font_family = "Ubuntu Sans"
 lang = "en"
 password_style = "random"
@@ -362,6 +367,7 @@ polkit_agent = true
 screen_time_enabled = true
 settings_show_advanced = true
 ui_scale = 1.0500000081956387
+umbriel_audio_provider_enabled = true
 
     [shell.animation]
     speed = 0.60000000894069672
@@ -385,7 +391,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "kitty", "niri", "qt" ]
+    builtin_ids = [ "gtk3", "gtk4", "kitty", "luciole", "qt", "umbriel" ]
     community_ids = [
         "antigravity",
         "claude-code",
@@ -416,10 +422,6 @@ directory = "REDACTED-HOME/Pictures/Wallpapers"
 
     [wallpaper.monitors.eDP-1]
     path = "REDACTED-BY-GIT-FILTER"
-
-[widget.bar]
-show_resolution = false
-type = "raycursive/niri-displays:bar"
 
 [widget.clock]
 format = "{:%H:%M %a, %B %d}"

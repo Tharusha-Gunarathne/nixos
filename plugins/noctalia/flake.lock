@@ -1,0 +1,93 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-ezVcMHqgm9JpcUJTp2LqhdBJ52vlvU2Xkl9SobPzJFk=",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1131287.78cc855faf43/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "noctalia": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796393461,
+        "narHash": "sha256-6HOX1VaaED+4PUlTkJTtDDi7NO59TFObTVfbjsy11fc=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia-shell",
+        "rev": "16e4fbe501dfc93813905a981a6b9e8724870577",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia-shell",
+        "type": "github"
+      }
+    },
+    "noctalia-community-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796392952,
+        "narHash": "sha256-KAm1xVe6O/+mk84RfrNSFdU82GnCBeBOhegiG4gFlmM=",
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "rev": "cf9da3aa62fbb9bbd02b00809fbdb791ec2ddf0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "type": "github"
+      }
+    },
+    "noctalia-hotspot-plugin": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787836867,
+        "narHash": "sha256-6Rjf1z7L/eAalRcYHZ7D3sOJCuEK2zZM7HLxPNSVm5k=",
+        "owner": "tharusha-gunarathne",
+        "repo": "noctalia-hotspot",
+        "rev": "037dda452299dba2c9f6dfe8c56dfca72d353521",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tharusha-gunarathne",
+        "repo": "noctalia-hotspot",
+        "type": "github"
+      }
+    },
+    "noctalia-official-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796351611,
+        "narHash": "sha256-W8zVMxjtiAtZa7gPaQN6G02Fa13WGvVIZAEV3OTlXCE=",
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "rev": "b5d3e2d73b66e70e13474284592aa88bbc2a51d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "noctalia": "noctalia",
+        "noctalia-community-plugins": "noctalia-community-plugins",
+        "noctalia-hotspot-plugin": "noctalia-hotspot-plugin",
+        "noctalia-official-plugins": "noctalia-official-plugins"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

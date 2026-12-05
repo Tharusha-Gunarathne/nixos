@@ -2,6 +2,7 @@
   flake.nixosModules.noctaliaPlugins = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     pluginsToEnable = [
@@ -11,7 +12,6 @@
       "noctalia/bitwarden"
       "alexander/screen-toolkit"
       "icefish/phone-operate"
-      "raycursive/niri-displays"
       "kenn/keybind-cheatsheet"
       # "cleboost/hotspot"
     ];
@@ -28,6 +28,15 @@
     # To add another: give it its own `flake = false` input inside
     # plugins/noctalia/flake.nix, then add one line here. Nothing in
     # configuration.nix ever needs to change for this.
+    # phone-operate shows "No devices" in the bar when nothing is paired;
+    # hide the widget instead until a phone is connected.
+    communityPlugins = pkgs.runCommand "noctalia-community-plugins-patched" {} ''
+      cp -r --no-preserve=mode ${inputs.noctalia.inputs.noctalia-community-plugins} $out
+      substituteInPlace $out/phone-operate/widget.luau \
+        --replace-fail '	barWidget.render(container(' '	barWidget.setVisible(d ~= nil)
+      	barWidget.render(container('
+    '';
+
     localPlugins = {
       hotspot = "${inputs.noctalia.inputs.noctalia-hotspot-plugin}/hotspot";
     };
@@ -47,7 +56,7 @@
           [[plugins.source]]
           name = "community"
           kind = "path"
-          location = "${inputs.noctalia.inputs.noctalia-community-plugins}"
+          location = "${communityPlugins}"
         '';
 
         home.file =

@@ -7,7 +7,7 @@
   }: let
     home = config.home-manager.users.${config.myConfig.primaryUser};
     cachedDesktopPackages = lib.unique (
-      [config.programs.niri.package]
+      [config.programs.umbriel.package]
       ++ lib.optionals config.services.displayManager.noctalia-greeter.enable [config.services.displayManager.noctalia-greeter.package]
       ++ lib.optionals (home.programs.noctalia.enable or false) [home.programs.noctalia.package]
       ++ lib.optionals (home.programs.vicinae.enable or false) [home.programs.vicinae.package]
@@ -56,7 +56,7 @@
           echo "No desktop cache targets were returned." >&2
           exit 1
         fi
-        echo "Checking cached desktop packages, including Niri and the greeter..."
+        echo "Checking cached desktop packages, including Umbriel and the greeter..."
         if ! nix-store --realise --max-jobs 0 --add-root "$cache_root/desktop" --indirect "''${cache_targets[@]}"; then
           echo "A desktop binary cache is unavailable. Stopping before a large local compilation." >&2
           echo "Retry later, or explicitly permit compilation with nix-switch --allow-source-builds." >&2

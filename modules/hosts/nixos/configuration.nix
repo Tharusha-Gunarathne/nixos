@@ -30,8 +30,8 @@
       self.nixosModules.fingerprint
       # software
       self.nixosModules.mpv
-      self.nixosModules.nautilus
-      self.nixosModules.niri
+      self.nixosModules.umbriel
+      self.nixosModules.luciole
       self.nixosModules.noctalia
       self.nixosModules.edge
       self.nixosModules.discord

@@ -3,7 +3,6 @@
     # Steam + Proton
     programs.steam = {
       enable = true;
-      gamescopeSession.enable = true;
       remotePlay.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
       # Ships Proton-GE alongside Valve's own Proton builds in the

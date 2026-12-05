@@ -172,6 +172,10 @@ radius = 3
 #
 # [input]
 #
+[input.touchpad]
+tap = true
+natural_scroll = true
+
 [input.keyboard]
 repeat_rate = 35
 repeat_delay = 200
@@ -208,23 +212,9 @@ numlock_toggle = true
 
 # Applications and session
 "Mod+Return" = { action = "spawn kitty", repeat = false }
-"Mod" = "spawn noctalia msg panel-toggle launcher"
+"Mod" = "spawn vicinae toggle"
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
-
-# Personal launchers and Noctalia panels
-"Mod+Space" = "spawn vicinae toggle"
-"Mod+B" = "spawn noctalia msg panel-toggle launcher"
-"Mod+Shift+A" = "spawn vicinae deeplink vicinae://launch/clipboard/history"
-"Mod+Shift+Tab" = "spawn noctalia msg panel-toggle wallpaper"
-"Mod+S" = "spawn noctalia msg panel-toggle control-center"
-"Mod+Comma" = "spawn noctalia msg settings-toggle"
-"Mod+A" = "spawn noctalia msg panel-toggle control-center calendar"
-"Mod+P" = "spawn noctalia msg panel-toggle session"
-"Mod+D" = "spawn wk-apps"
-"Ctrl+Shift+Escape" = "spawn missioncenter"
-"Scroll_Lock" = "spawn keyboard-leds-toggle"
-"XF86AudioMicMute" = { action = "spawn wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", allow_when_locked = true, repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
 # Media, volume and brightness keys from any input device, routed through the
@@ -267,10 +257,9 @@ numlock_toggle = true
 "Mod+Equal" = "window-modify-primary-extent +0.02"
 "Mod+Ctrl+Minus" = "window-modify-secondary-extent -0.02"
 "Mod+Ctrl+Equal" = "window-modify-secondary-extent +0.02"
-"Mod+Alt+Comma" = "window-consume-left"
-"Mod+Period" = "window-consume-right"
-"Mod+Ctrl+Comma" = "window-consume-from-left"
-"Mod+Ctrl+Period" = "window-consume-from-right"
+# One toggle per direction: stack into neighbour, or split back out to full column
+"Mod+Comma" = "window-consume-or-expel-left"
+"Mod+Period" = "window-consume-or-expel-right"
 # Needs layout.mode = "dwindle".
 # "Mod+Alt+T" = "layout-toggle-split"
 "Mod+W" = { action = "column-toggle-tabbed", repeat = false }
@@ -305,10 +294,48 @@ numlock_toggle = true
 "Mod+Shift+9" = "window-move-to-workspace 9"
 
 # Scratchpad
-"Mod+Shift+Space" = { action = "window-move-to-scratchpad", repeat = false }
-"Mod+Shift+S" = "scratchpad-toggle"
-"Mod+Ctrl+Space" = { action = "window-restore-from-scratchpad", repeat = false }
+# One key sends the window to the scratchpad and brings it back
+"Mod+Shift+Space" = { action = "window-toggle-scratchpad", repeat = false }
+"Mod+Space" = "scratchpad-toggle"
 "Mod+Tab" = "scratchpad-focus-next"
+
+# Screenshots via Noctalia (same keys as the old niri setup)
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+
+# Z/X mirror Left/Right (from the old niri setup)
+"Mod+Z" = "window-focus-left"
+"Mod+X" = "window-focus-right"
+"Mod+Shift+Z" = "column-move-left"
+"Mod+Shift+X" = "column-move-right"
+"Mod+Alt+Z" = "column-focus-tab-previous"
+"Mod+Alt+X" = "column-focus-tab-next"
+
+# Same toggle as Mod+Comma/Period (niri muscle memory)
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+
+# Show the keybind cheatsheet
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Alignment (niri muscle memory)
+"Mod+C" = { action = "column-center", repeat = false }
+"Mod+Shift+C" = { action = "window-center", repeat = false }
+
+# Noctalia shell (same keys as the old niri setup)
+"Mod+B" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+A" = { action = "spawn noctalia msg panel-toggle control-center calendar", repeat = false }
+"Mod+P" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+Shift+Tab" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+Ctrl+Comma" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+N" = { action = "spawn noctalia msg notification-dnd-toggle", repeat = false }
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Shift+A" = { action = "spawn vicinae deeplink vicinae://launch/clipboard/history", repeat = false }
+
+# App menu (e Luciole, v VS Code, b Edge, f Ferdium, l Lotion)
+"Mod+D" = { action = "spawn wk-apps", repeat = false }
 
 # ==============================================================================
 # Layout
@@ -318,7 +345,7 @@ numlock_toggle = true
 # https://docs.noctalia.dev/umbriel/layout/
 [layout]
 # mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
-extent_presets = [0.333, 0.5, 0.667]
+extent_presets = [0.333, 0.5, 0.667, 1.0] # Mod+R cycles these; 1.0 = full width
 
 # What a tiled or stacking window's own maximize button does: "column" uses
 # normal layout maximize; "edges" fills the usable area without struts, gaps,

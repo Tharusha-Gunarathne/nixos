@@ -2,7 +2,7 @@
   flake.nixosModules.performance = {pkgs, ...}: let
     # Store closures of apps worth having hot in page cache right after login.
     prefetchClosure = pkgs.closureInfo {
-      rootPaths = with pkgs; [microsoft-edge nautilus];
+      rootPaths = with pkgs; [microsoft-edge];
     };
 
     # Windows-Prefetch-style warmup: reads app binaries/libs and the Edge

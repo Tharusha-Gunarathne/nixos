@@ -94,7 +94,6 @@
             exts.noctalia-shell-wallpaper-selector
             exts.fuzzy-files
             exts.it-tools
-            exts.niri
             exts.port-killer
             exts.brotab
             exts.vscode-recents

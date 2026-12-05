@@ -13,7 +13,7 @@ stdenv.mkDerivation {
   cmakeFlags = [ "-DCMAKE_BUILD_TYPE=Release" ];
 
   meta = with lib; {
-    description = "xdg-desktop-portal RemoteDesktop backend for KDE Connect remote input on niri/wlroots";
+    description = "xdg-desktop-portal RemoteDesktop backend for KDE Connect remote input on wlroots compositors";
     homepage = "https://github.com/iamnarayana/wayland-kdeconnect-fix";
     platforms = platforms.linux;
   };

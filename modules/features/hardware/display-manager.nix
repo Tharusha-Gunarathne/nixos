@@ -21,7 +21,7 @@
       # those here, greeter.toml wins over sync.toml.
       settings = {
         cursor.size = 24;
-        session.default = "Niri";
+        session.default = "Umbriel";
         user.default = username; # skip the user picker, open on password
         # Empty Enter hands off to the fingerprint reader (see fingerprint.nix).
         auth.allow_empty_password = true;
