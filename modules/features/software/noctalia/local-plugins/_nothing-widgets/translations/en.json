@@ -39,6 +39,10 @@
     "break_minutes": {
       "label": "Break minutes",
       "description": "Length of a break"
+    },
+    "lights": {
+      "label": "Lights",
+      "description": "Number of glyph light strips"
     }
   }
 }

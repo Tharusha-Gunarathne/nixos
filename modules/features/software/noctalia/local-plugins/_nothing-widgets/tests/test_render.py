@@ -67,5 +67,23 @@ class AnalogTest(unittest.TestCase):
         self.assertEqual(blobs(img, (255, 0, 0)), 1, "one accent centre dot")
 
 
+class RadialSetTest(unittest.TestCase):
+    def test_radial_set_writes_every_bar_and_level(self):
+        out = pathlib.Path(tempfile.mkdtemp()) / "viz"
+        res = subprocess.run([sys.executable, "-I", str(RENDER), "--request", json.dumps(
+            {"kind": "radial_set", "size": 120, "bars": 12, "levels": 4, "colours": {"on": "#ff0000"}}),
+            "--output", str(out)], capture_output=True, text=True, check=True)
+        files = sorted(p.name for p in out.parent.glob("viz-*.png"))
+        self.assertEqual(len(files), 48)
+        one = Image.open(out.parent / "viz-0-3.png").convert("RGBA")
+        self.assertEqual(one.size, (120, 120))
+        self.assertEqual(blobs(one, (255, 0, 0)), 1, "one bar per image")
+        short = Image.open(out.parent / "viz-0-0.png").convert("RGBA")
+        long = Image.open(out.parent / "viz-0-3.png").convert("RGBA")
+        lit = lambda im: sum(1 for p in im.getdata() if p[3] > 128)
+        self.assertLess(lit(short), lit(long), "higher level is longer")
+        self.assertEqual(json.loads(res.stdout)["files"], 48)
+
+
 if __name__ == "__main__":
     unittest.main()

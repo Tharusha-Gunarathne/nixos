@@ -165,3 +165,26 @@ max = 60
 [[desktop_widget]]
 id = "toggles"
 entry = "widgets/toggles.luau"
+
+[[desktop_widget]]
+id = "visualizer"
+entry = "widgets/visualizer.luau"
+
+[[desktop_widget]]
+id = "glyph"
+entry = "widgets/glyph.luau"
+
+[[desktop_widget.setting]]
+key = "lights"
+type = "int"
+label_key = "settings.lights.label"
+description_key = "settings.lights.description"
+default = 4
+min = 1
+max = 6
+
+# Hidden bar entry: relays the audio spectrum (bar widgets only) to the
+# Glyph and Visualizer desktop widgets. Add it to the end of a bar once.
+[[widget]]
+id = "audio-relay"
+entry = "audio-relay.luau"

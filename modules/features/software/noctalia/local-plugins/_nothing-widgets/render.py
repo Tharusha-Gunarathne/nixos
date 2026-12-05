@@ -7,6 +7,7 @@ Prints {"width": w, "height": h} (logical size) on success.
 Kinds:
   ring    dotted circle; the first round(value*dots) dots use colours.on
   analog  clock face for hour/minute (colours: face, ticks, hands, accent)
+  radial_set  every visualizer bar at every level, as <output>-<bar>-<level>.png
 """
 import argparse
 import json
@@ -25,8 +26,8 @@ def colour(value, default="#ffffff"):
         return ImageColor.getrgb(default)
 
 
-def canvas(size, scale):
-    px = max(1, round(size * scale * SS))
+def canvas(size, scale, ss=SS):
+    px = max(1, round(size * scale * ss))
     return Image.new("RGBA", (px, px), (0, 0, 0, 0)), px
 
 
@@ -88,6 +89,36 @@ def analog(req):
     return finish(img, size, scale)
 
 
+def radial_bar(size, scale, bars, index, length_frac, on):
+    """One visualizer bar on a transparent full-size canvas, so a stack of
+    these (one per bar) composes the radial visualizer."""
+    img, px = canvas(size, scale, 2)  # 2x is enough for thin bars; 192 of these per atlas
+    d = ImageDraw.Draw(img)
+    centre = px / 2
+    inner, outer = px * 0.24, px * 0.47
+    width = max(2, round(2 * math.pi * inner / bars * 0.45))
+    length = (outer - inner) * length_frac
+    a = -math.pi / 2 + 2 * math.pi * index / bars
+    x0, y0 = centre + inner * math.cos(a), centre + inner * math.sin(a)
+    x1, y1 = centre + (inner + length) * math.cos(a), centre + (inner + length) * math.sin(a)
+    d.line([(x0, y0), (x1, y1)], fill=on, width=width)
+    for x, y in ((x0, y0), (x1, y1)):
+        d.ellipse((x - width / 2, y - width / 2, x + width / 2, y + width / 2), fill=on)
+    return finish(img, size, scale)
+
+
+def radial_set(req, output):
+    """Writes <output>-<bar>-<level>.png for every bar and level."""
+    size, scale = float(req["size"]), float(req.get("scale", 1))
+    bars, levels = max(1, int(req.get("bars", 24))), max(2, int(req.get("levels", 8)))
+    on = colour(req["colours"].get("on"))
+    for i in range(bars):
+        for lvl in range(levels):
+            frac = 0.12 + 0.88 * lvl / (levels - 1)
+            radial_bar(size, scale, bars, i, frac, on).save(f"{output}-{i}-{lvl}.png")
+    return bars * levels
+
+
 KINDS = {"ring": ring, "analog": analog}
 
 
@@ -97,6 +128,9 @@ def main(argv):
     ap.add_argument("--output", required=True)
     args = ap.parse_args(argv)
     req = json.loads(args.request)
+    if req.get("kind") == "radial_set":
+        print(json.dumps({"files": radial_set(req, args.output)}))
+        return 0
     kind = KINDS.get(req.get("kind", "ring"))
     if kind is None:
         print(f"unknown kind {req.get('kind')!r}", file=sys.stderr)

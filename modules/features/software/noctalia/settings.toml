@@ -14,7 +14,17 @@ capsule_opacity = 0.24999999441206455
 capsule_radius = 5
 center = [ "notifications", "clock", "workspaces", "status" ]
 color = "primary"
-end = [ "tray", "toggle", "network", "bluetooth", "volume", "brightness", "battery", "control-center" ]
+end = [
+    "tray",
+    "toggle",
+    "network",
+    "bluetooth",
+    "volume",
+    "brightness",
+    "battery",
+    "control-center",
+    "REDACTED-USERNAME/nothing-widgets:audio-relay"
+]
 font_weight = 400
 radius = 10
 start = [ "wallpaper", "sysmon", "widget", "media" ]
@@ -65,7 +75,9 @@ widget_order = [
     "desktop-widget-0000000000000017",
     "desktop-widget-0000000000000018",
     "desktop-widget-0000000000000019",
-    "desktop-widget-0000000000000020"
+    "desktop-widget-0000000000000020",
+    "desktop-widget-0000000000000021",
+    "desktop-widget-0000000000000022"
 ]
 
     [desktop_widgets.grid]
@@ -335,6 +347,34 @@ widget_order = [
     type = "REDACTED-USERNAME/nothing-widgets:uptime"
 
         [desktop_widgets.widget.desktop-widget-0000000000000020.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000021]
+    box_height = 210.0
+    box_width = 210.0
+    cx = 560.0
+    cy = 600.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:visualizer"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000021.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000022]
+    box_height = 180.0
+    box_width = 200.0
+    cx = 1250.0
+    cy = 250.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:glyph"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000022.settings]
         background = false
 
 [dock]

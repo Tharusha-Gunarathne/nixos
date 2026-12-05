@@ -28,10 +28,12 @@ end
 
 -- FNV-1a 32-bit over the canonical spec, as 8 hex chars.
 function M.cacheKey(spec): string
+  local text = canon(spec)
   local h = 0x811c9dc5
-  for i = 1, #canon(spec) do
-    h = bit32.bxor(h, string.byte(canon(spec), i))
-    h = (h * 0x01000193) % 0x100000000
+  for i = 1, #text do
+    h = bit32.bxor(h, string.byte(text, i))
+    -- 32-bit multiply without float overflow: split the prime 0x01000193.
+    h = (bit32.lshift(h, 24) + h * 0x193) % 0x100000000
   end
   return string.format("%08x", h)
 end
