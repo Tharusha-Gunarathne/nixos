@@ -1,0 +1,30 @@
+{
+  "author": "tharusha-gunarathne",
+  "widgets": {
+    "calendar": "Nothing Calendar",
+    "clock-analog": "Nothing Clock (Analog)",
+    "clock-digital": "Nothing Clock (Digital)",
+    "clock-large": "Nothing Clock (Large)",
+    "date": "Nothing Date",
+    "devices": "Nothing Devices",
+    "github": "Nothing GitHub",
+    "glyph": "Nothing Glyph",
+    "glyphmatrix": "Nothing Glyph Matrix",
+    "greeting": "Nothing Greeting",
+    "media": "Nothing Media",
+    "note": "Nothing Note",
+    "pet": "Nothing Pet",
+    "photo": "Nothing Photo",
+    "pomodoro": "Nothing Pomodoro",
+    "progress": "Nothing Progress",
+    "system": "Nothing System",
+    "toggles": "Nothing Toggles",
+    "uptime": "Nothing Uptime",
+    "visualizer": "Nothing Visualizer",
+    "weather": "Nothing Weather"
+  },
+  "relay": ["glyph", "visualizer"],
+  "assets": {
+    "pet": ["pets"]
+  }
+}

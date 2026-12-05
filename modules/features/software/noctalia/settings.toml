@@ -23,7 +23,8 @@ end = [
     "brightness",
     "battery",
     "control-center",
-    "REDACTED-USERNAME/nothing-widgets:audio-relay"
+    "REDACTED-USERNAME/nothing-glyph:audio-relay",
+    "REDACTED-USERNAME/nothing-visualizer:audio-relay"
 ]
 font_weight = 400
 radius = 10
@@ -67,10 +68,10 @@ widget_order = [
     "desktop-widget-0000000000000006",
     "desktop-widget-0000000000000007",
     "desktop-widget-0000000000000008",
-    "desktop-widget-0000000000000009",
     "desktop-widget-0000000000000010",
-    "desktop-widget-0000000000000014",
-    "desktop-widget-0000000000000015"
+    "desktop-widget-0000000000000011",
+    "desktop-widget-0000000000000012",
+    "desktop-widget-0000000000000013"
 ]
 
     [desktop_widgets.grid]
@@ -189,88 +190,97 @@ widget_order = [
         renderInstance = "desktop-widget-0000000000000006"
 
     [desktop_widgets.widget.desktop-widget-0000000000000007]
-    box_height = 150.0
-    box_width = 340.0
-    cx = 1420.0
-    cy = 210.0
+    box_height = 184.0
+    box_width = 256.0
+    cx = 1546.08203125
+    cy = 641.5
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:devices"
+    type = "REDACTED-USERNAME/nothing-devices:devices"
 
         [desktop_widgets.widget.desktop-widget-0000000000000007.settings]
         background = false
+        corner_radius = 10
 
     [desktop_widgets.widget.desktop-widget-0000000000000008]
-    box_height = 150.0
+    box_height = 160.0
     box_width = 480.0
-    cx = 1400.0
-    cy = 430.0
+    cx = 1437.5
+    cy = 317.5
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:github"
+    type = "REDACTED-USERNAME/nothing-github:github"
 
         [desktop_widgets.widget.desktop-widget-0000000000000008.settings]
         background = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000009]
-    box_height = 200.0
-    box_width = 200.0
-    cx = 230.0
-    cy = 210.0
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:date"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000009.settings]
-        background = false
+        corner_radius = 10
 
     [desktop_widgets.widget.desktop-widget-0000000000000010]
-    box_height = 200.0
-    box_width = 260.0
-    cx = 230.0
-    cy = 660.0
+    box_height = 176.0
+    box_width = 224.0
+    cx = 1562.08203125
+    cy = 476.969970703125
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:system"
+    type = "REDACTED-USERNAME/nothing-system:system"
 
         [desktop_widgets.widget.desktop-widget-0000000000000010.settings]
         background = false
+        corner_radius = 10
+        show_gpu = false
 
-    [desktop_widgets.widget.desktop-widget-0000000000000014]
-    box_height = 200.0
-    box_width = 200.0
-    cx = 230.0
-    cy = 430.0
+    [desktop_widgets.widget.desktop-widget-0000000000000011]
+    box_height = 192.0
+    box_width = 208.0
+    cx = 1301.5
+    cy = 169.5
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:weather"
+    type = "REDACTED-USERNAME/nothing-media:media"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000014.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000011.settings]
         background = false
+        corner_radius = 10
 
-    [desktop_widgets.widget.desktop-widget-0000000000000015]
-    box_height = 240.0
-    box_width = 220.0
-    cx = 1470.0
-    cy = 690.0
+    [desktop_widgets.widget.desktop-widget-0000000000000012]
+    box_height = 168.0
+    box_width = 256.0
+    cx = 1546.08203125
+    cy = 169.5
     output = "eDP-1"
     placement_height = 1066.0
     placement_width = 1706.0
     rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-widgets:pomodoro"
+    type = "REDACTED-USERNAME/nothing-pet:pet"
 
-        [desktop_widgets.widget.desktop-widget-0000000000000015.settings]
+        [desktop_widgets.widget.desktop-widget-0000000000000012.settings]
+        animal = "cat"
+        background = true
+        background_color = "surface_container"
+        corner_radius = 10
+
+    [desktop_widgets.widget.desktop-widget-0000000000000013]
+    box_height = 128.0
+    box_width = 256.0
+    cx = 1546.08203125
+    cy = 781.5
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-uptime:uptime"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000013.settings]
         background = false
+        corner_radius = 9
 
 [dock]
 active_scale = 1.1000000163912773
@@ -479,7 +489,27 @@ enabled = [
     "REDACTED-USERNAME/hotspot",
     "noctalia/wallpaper_depth",
     "nirusaki/clearclock",
-    "REDACTED-USERNAME/nothing-widgets"
+    "REDACTED-USERNAME/nothing-calendar",
+    "REDACTED-USERNAME/nothing-clock-analog",
+    "REDACTED-USERNAME/nothing-clock-digital",
+    "REDACTED-USERNAME/nothing-clock-large",
+    "REDACTED-USERNAME/nothing-date",
+    "REDACTED-USERNAME/nothing-devices",
+    "REDACTED-USERNAME/nothing-github",
+    "REDACTED-USERNAME/nothing-glyph",
+    "REDACTED-USERNAME/nothing-glyphmatrix",
+    "REDACTED-USERNAME/nothing-greeting",
+    "REDACTED-USERNAME/nothing-media",
+    "REDACTED-USERNAME/nothing-note",
+    "REDACTED-USERNAME/nothing-pet",
+    "REDACTED-USERNAME/nothing-photo",
+    "REDACTED-USERNAME/nothing-pomodoro",
+    "REDACTED-USERNAME/nothing-progress",
+    "REDACTED-USERNAME/nothing-system",
+    "REDACTED-USERNAME/nothing-toggles",
+    "REDACTED-USERNAME/nothing-uptime",
+    "REDACTED-USERNAME/nothing-visualizer",
+    "REDACTED-USERNAME/nothing-weather"
 ]
 
 [shell]

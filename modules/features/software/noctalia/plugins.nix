@@ -55,22 +55,31 @@
       hash = "sha256-6fSKOXwqPY6RD6helHJ1NlmYlOKFMTXHLsmOAWz6h7E=";
     };
     nothingPython = pkgs.python3.withPackages (ps: [ps.pillow]);
+    # Noctalia's widget picker labels a desktop widget with its plugin's name,
+    # so tools/split_plugins.py turns the one source tree into a plugin per
+    # widget (nothing-<id>, named per widgets.json).
+    nothingSpec = builtins.fromJSON (builtins.readFile ./local-plugins/_nothing-widgets/widgets.json);
     nothingWidgets = pkgs.runCommand "noctalia-nothing-widgets" {} ''
-      cp -r --no-preserve=mode ${./local-plugins/_nothing-widgets} $out
+      src=$TMPDIR/src
+      cp -r --no-preserve=mode ${./local-plugins/_nothing-widgets} $src
       ${nothingPython}/bin/python3 -I ${./local-plugins/_nothing-widgets/tools/split_sheets.py} \
-        ${nothingKdeTheme}/widgets/packages/pet/contents/sprites $out/pets
-      rm -rf $out/tests $out/tools
-      mkdir -p $out/fonts
-      cp ${nothingKdeTheme}/widgets/shared/fonts/* $out/fonts/
-      find $out -name '*.luau' -exec sed -i \
+        ${nothingKdeTheme}/widgets/packages/pet/contents/sprites $src/pets
+      mkdir -p $src/fonts
+      cp ${nothingKdeTheme}/widgets/shared/fonts/* $src/fonts/
+      find $src -name '*.luau' -exec sed -i \
         -e 's|@python@|${nothingPython}/bin/python3|g' \
         -e 's|@envfile@|${config.myConfig.repoRoot}/.env.local|g' {} +
+      ${nothingPython}/bin/python3 -I $src/tools/split_plugins.py $src $src/widgets.json $out
     '';
 
     localPlugins = {
-      nothing-widgets = "${nothingWidgets}";
       hotspot = "${inputs.noctalia.inputs.noctalia-hotspot-plugin}/hotspot";
-    };
+    }
+    // lib.mapAttrs' (id: _: {
+      name = "nothing-${id}";
+      value = "${nothingWidgets}/nothing-${id}";
+    })
+    nothingSpec.widgets;
   in {
     config = lib.mkIf config.myConfig.shell.noctalia {
       home-manager.users.${config.myConfig.primaryUser} = {
