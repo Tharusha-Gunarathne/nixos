@@ -10,8 +10,10 @@ if [ -z "${NW_TEST_ENV:-}" ]; then
   export NW_TEST_ENV=1
   PY="$(nix build --no-link --print-out-paths --impure --expr \
     '(builtins.getFlake "nixpkgs").legacyPackages.${builtins.currentSystem}.python3.withPackages (p: [p.pillow])')"
-  exec nix shell nixpkgs#luau -c env PATH="$PY/bin:$PATH" bash "$0" "$@"
+  export NW_PY="$PY"
+  exec nix shell nixpkgs#luau -c bash "$0" "$@"
 fi
+export PATH="$NW_PY/bin:$PATH"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 cp -r "$ROOT/." "$TMP/"
