@@ -6,6 +6,7 @@ Prints {"width": w, "height": h} (logical size) on success.
 
 Kinds:
   ring    dotted circle; the first round(value*dots) dots use colours.on
+  analog  clock face for hour/minute (colours: face, ticks, hands, accent)
 """
 import argparse
 import json
@@ -55,7 +56,39 @@ def ring(req):
     return finish(img, size, scale)
 
 
-KINDS = {"ring": ring}
+def analog(req):
+    """Nothing analog face: 60 ticks (hour ticks longer), white hands,
+    accent centre dot. Angles are clockwise from 12 o'clock."""
+    size, scale = float(req["size"]), float(req.get("scale", 1))
+    c = req["colours"]
+    face, ticks = colour(c.get("face"), "#202020"), colour(c.get("ticks"), "#808080")
+    hands, accent = colour(c.get("hands")), colour(c.get("accent"), "#ff0000")
+    img, px = canvas(size, scale)
+    d = ImageDraw.Draw(img)
+    centre = px / 2
+    r = centre - SS
+    d.ellipse((centre - r, centre - r, centre + r, centre + r), fill=face)
+
+    def point(deg, radius):
+        a = math.radians(deg - 90)
+        return centre + radius * math.cos(a), centre + radius * math.sin(a)
+
+    for i in range(60):
+        long_tick = i % 5 == 0
+        inner = r * (0.80 if long_tick else 0.87)
+        d.line([point(i * 6, inner), point(i * 6, r * 0.92)], fill=ticks,
+               width=max(1, round(px * (0.012 if long_tick else 0.006))))
+    hour, minute = float(req.get("hour", 0)), float(req.get("minute", 0))
+    hour_deg = (hour % 12) * 30 + minute * 0.5
+    minute_deg = minute * 6
+    d.line([(centre, centre), point(hour_deg, r * 0.5)], fill=hands, width=max(1, round(px * 0.03)))
+    d.line([(centre, centre), point(minute_deg, r * 0.75)], fill=hands, width=max(1, round(px * 0.02)))
+    dot = px * 0.03
+    d.ellipse((centre - dot, centre - dot, centre + dot, centre + dot), fill=accent)
+    return finish(img, size, scale)
+
+
+KINDS = {"ring": ring, "analog": analog}
 
 
 def main(argv):

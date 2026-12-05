@@ -11,6 +11,18 @@
     "weeks": {
       "label": "Weeks shown",
       "description": "Number of most recent weeks in the grid"
+    },
+    "show_gpu": {
+      "label": "Show GPU",
+      "description": "Also sample the graphics card (wakes a sleeping dGPU)"
+    },
+    "use_24h": {
+      "label": "24-hour time",
+      "description": "Off shows 12-hour time with AM/PM"
+    },
+    "timezone": {
+      "label": "Time zone",
+      "description": "IANA zone such as Europe/London for a world clock; empty for local time"
     }
   }
 }

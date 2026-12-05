@@ -1,0 +1,10 @@
+local T = require("./t.luau")
+local u = require("../lib/units.luau")
+-- net rate formatting: K below 1 MB/s, M above, no decimals under 10
+T.eq(u.rate(0), "0 K", "zero")
+T.eq(u.rate(26 * 1024), "26 K", "kilobytes")
+T.eq(u.rate(1536 * 1024), "1.5 M", "megabytes with one decimal")
+T.eq(u.rate(42 * 1024 * 1024), "42 M", "big megabytes")
+T.eq(u.pct(7.4), "7%", "percent rounds")
+T.eq(u.pct(nil), "--", "missing")
+T.done("units_test")

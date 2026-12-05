@@ -56,7 +56,12 @@ widget_order = [
     "desktop-widget-0000000000000005",
     "desktop-widget-0000000000000006",
     "desktop-widget-0000000000000007",
-    "desktop-widget-0000000000000008"
+    "desktop-widget-0000000000000008",
+    "desktop-widget-0000000000000009",
+    "desktop-widget-0000000000000010",
+    "desktop-widget-0000000000000011",
+    "desktop-widget-0000000000000012",
+    "desktop-widget-0000000000000013"
 ]
 
     [desktop_widgets.grid]
@@ -200,6 +205,76 @@ widget_order = [
     type = "REDACTED-USERNAME/nothing-widgets:github"
 
         [desktop_widgets.widget.desktop-widget-0000000000000008.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000009]
+    box_height = 200.0
+    box_width = 200.0
+    cx = 230.0
+    cy = 210.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:date"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000009.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000010]
+    box_height = 200.0
+    box_width = 260.0
+    cx = 230.0
+    cy = 660.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:system"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000010.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000011]
+    box_height = 150.0
+    box_width = 360.0
+    cx = 700.0
+    cy = 880.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:clock-digital"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000011.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000012]
+    box_height = 200.0
+    box_width = 200.0
+    cx = 1000.0
+    cy = 880.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:clock-large"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000012.settings]
+        background = false
+
+    [desktop_widgets.widget.desktop-widget-0000000000000013]
+    box_height = 200.0
+    box_width = 200.0
+    cx = 1200.0
+    cy = 880.0
+    output = "eDP-1"
+    placement_height = 1066.0
+    placement_width = 1706.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-widgets:clock-analog"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000013.settings]
         background = false
 
 [dock]

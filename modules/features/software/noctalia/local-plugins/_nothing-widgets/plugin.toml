@@ -42,3 +42,51 @@ description_key = "settings.weeks.description"
 default = 53
 min = 8
 max = 53
+
+[[desktop_widget]]
+id = "system"
+entry = "widgets/system.luau"
+
+[[desktop_widget.setting]]
+key = "show_gpu"
+type = "bool"
+label_key = "settings.show_gpu.label"
+description_key = "settings.show_gpu.description"
+default = false
+
+[[desktop_widget]]
+id = "clock-digital"
+entry = "widgets/clock_digital.luau"
+
+[[desktop_widget.setting]]
+key = "use_24h"
+type = "bool"
+label_key = "settings.use_24h.label"
+description_key = "settings.use_24h.description"
+default = true
+
+[[desktop_widget.setting]]
+key = "timezone"
+type = "string"
+label_key = "settings.timezone.label"
+description_key = "settings.timezone.description"
+default = ""
+
+[[desktop_widget]]
+id = "clock-large"
+entry = "widgets/clock_large.luau"
+
+[[desktop_widget.setting]]
+key = "use_24h"
+type = "bool"
+label_key = "settings.use_24h.label"
+description_key = "settings.use_24h.description"
+default = true
+
+[[desktop_widget]]
+id = "clock-analog"
+entry = "widgets/clock_analog.luau"
+
+[[desktop_widget]]
+id = "date"
+entry = "widgets/date.luau"

@@ -52,5 +52,20 @@ class RingTest(unittest.TestCase):
         self.assertEqual(blobs(img, (0, 255, 0)), 0)
 
 
+class AnalogTest(unittest.TestCase):
+    def test_analog_hands(self):
+        # 03:00 -> hour hand points right (90 deg): probe a pixel on the
+        # hour hand's path and confirm the minute hand is straight up.
+        img, _ = run({"kind": "analog", "size": 200, "hour": 3, "minute": 0,
+                      "colours": {"face": "#202020", "ticks": "#808080",
+                                  "hands": "#ffffff", "accent": "#ff0000"}})
+        px = img.load()
+        c = 100
+        self.assertGreater(px[c + 40, c][0], 200, "hour hand to the right")
+        self.assertGreater(px[c, c - 60][0], 200, "minute hand up")
+        self.assertLess(px[c - 40, c][0], 100, "nothing to the left")
+        self.assertEqual(blobs(img, (255, 0, 0)), 1, "one accent centre dot")
+
+
 if __name__ == "__main__":
     unittest.main()
