@@ -18,9 +18,18 @@
     #   reboot = reboot the system.
     #   kexec = Reboots into a new kernel without full reboot.
     services.logind.settings.Login = {
-      HandleLidSwitch = "suspend-then-hibernate"; # when battery powered
+      HandleLidSwitch = "suspend"; # when battery powered
       HandleLidSwitchDocked = "ignore"; # when docked/external monitor
       HandleLidSwitchExternalPower = "ignore"; # when plugged in
+    };
+
+    # No hibernation: D:/E: (NTFS) stay mounted read-write, and a hibernated
+    # NixOS + booting Windows (or a lost image; resume= isn't set) leaves
+    # them inconsistent. A hybrid-sleep on Dec 12 preceded the E: MFT errors.
+    systemd.sleep.settings.Sleep = {
+      AllowHibernation = "no";
+      AllowHybridSleep = "no";
+      AllowSuspendThenHibernate = "no";
     };
 
     # Undervolt the CPU
