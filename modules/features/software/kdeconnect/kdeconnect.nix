@@ -24,6 +24,17 @@
       "org.freedesktop.impl.portal.RemoteDesktop" = ["hypr-kdeconnect"];
     };
 
+    # Same for niri; this shadows the packaged niri-portals.conf, so its
+    # defaults are repeated (plus the Luciole file chooser).
+    xdg.portal.config.niri = {
+      default = ["gnome" "gtk"];
+      "org.freedesktop.impl.portal.Access" = ["gtk"];
+      "org.freedesktop.impl.portal.Notification" = ["gtk"];
+      "org.freedesktop.impl.portal.Secret" = ["gnome-keyring"];
+      "org.freedesktop.impl.portal.FileChooser" = ["luciole" "gtk"];
+      "org.freedesktop.impl.portal.RemoteDesktop" = ["hypr-kdeconnect"];
+    };
+
     home-manager.users.${username} = {...}: {
       # Ensures kdeconnectd runs in the user session on non-KDE desktops.
       services.kdeconnect.enable = true;

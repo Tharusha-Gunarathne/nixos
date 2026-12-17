@@ -139,6 +139,7 @@ layout {
         proportion 0.33333
         proportion 0.5
         proportion 0.66667
+        proportion 1.0 // full width (from Umbriel)
 
         // Fixed sets the width in logical pixels exactly.
         // fixed 1920
@@ -452,7 +453,7 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: Noctalia" { spawn-sh "noctalia msg session lock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
@@ -756,6 +757,18 @@ binds {
 
     // Scroll lock keyboard LEDs toggle
     Scroll_Lock { spawn "keyboard-leds-toggle"; }
+
+    // Brought over from Umbriel (keys the old niri setup left free)
+    Mod+Tab repeat=false hotkey-overlay-title="Window Switcher" { spawn-sh "noctalia msg window-switcher"; }
+    Mod+N repeat=false hotkey-overlay-title="Toggle Do Not Disturb" { spawn-sh "noctalia msg notification-dnd-toggle"; }
+    Mod+Shift+Z { move-column-left; }
+    Mod+Shift+X { move-column-right; }
+    // Previous / next tab in a tabbed column (Mod+W)
+    Mod+Alt+Z { focus-window-up; }
+    Mod+Alt+X { focus-window-down; }
+    Mod+Alt+Left { focus-window-up; }
+    Mod+Alt+Right { focus-window-down; }
+    Mod+Shift+C { center-window; }
 }
 
 // Monique monitor configuration

@@ -15,7 +15,7 @@
           ];
       })
 
-      # kdeconnect-portal-fix: RemoteDesktop portal backend for umbriel
+      # kdeconnect-portal-fix: RemoteDesktop portal backend for niri/umbriel
       (final: prev: {
         kdeconnect-portal-fix = final.callPackage
           ../software/kdeconnect/kdeconnect-portal-fix/_package.nix

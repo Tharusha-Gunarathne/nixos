@@ -21,7 +21,7 @@
       # those here, greeter.toml wins over sync.toml.
       settings = {
         cursor.size = 24;
-        session.default = "Umbriel";
+        session.default = "Niri";
         user.default = username; # skip the user picker, open on password
         # Empty Enter hands off to the fingerprint reader (see fingerprint.nix).
         auth.allow_empty_password = true;
@@ -31,6 +31,11 @@
         };
       };
     };
+
+    # Secret Service for apps (python keyring, libsecret). The module also
+    # adds pam_gnome_keyring to "login", which greetd substacks, so a
+    # password login unlocks it (see fingerprint.nix).
+    services.gnome.gnome-keyring.enable = true;
 
     # Avatar: AccountsService defaulted IconFile to ~/.face, which the
     # greeter user can't read (home is 0700). Copy the shell's avatar into

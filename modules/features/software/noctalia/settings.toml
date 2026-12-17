@@ -63,31 +63,29 @@ widget_order = [
     "desktop-widget-0000000000000001",
     "desktop-widget-0000000000000002",
     "desktop-widget-0000000000000003",
-    "desktop-widget-0000000000000004",
-    "desktop-widget-0000000000000005",
     "desktop-widget-0000000000000006",
     "desktop-widget-0000000000000007",
     "desktop-widget-0000000000000008",
     "desktop-widget-0000000000000010",
     "desktop-widget-0000000000000011",
-    "desktop-widget-0000000000000012",
-    "desktop-widget-0000000000000013"
+    "desktop-widget-0000000000000013",
+    "desktop-widget-0000000000000014"
 ]
 
     [desktop_widgets.grid]
     cell_size = 8
     major_interval = 4
-    visible = true
+    visible = false
 
     [desktop_widgets.widget.desktop-widget-0000000000000001]
     box_height = 352.0
     box_width = 536.0
-    cx = 841.0069580078125
-    cy = 405.11996459960938
+    cx = 841.49993896484375
+    cy = 405.5
     enabled = false
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "clock"
 
@@ -101,12 +99,12 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000002]
     box_height = 112.0
     box_width = 440.0
-    cx = 853.0
-    cy = 564.969970703125
+    cx = 853.5
+    cy = 565.49993896484375
     enabled = false
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "clock"
 
@@ -122,12 +120,12 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000003]
     box_height = 192.0
     box_width = 208.0
-    cx = 1570.08203125
-    cy = 661.5
+    cx = 1571.0023193359375
+    cy = 662.12054443359375
     enabled = false
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "media_player"
 
@@ -136,47 +134,14 @@ widget_order = [
         font_family = "Unifont"
         layout = "vertical"
 
-    [desktop_widgets.widget.desktop-widget-0000000000000004]
-    box_height = 0.0
-    box_width = 0.0
-    cx = 1566.08203125
-    cy = 846.406005859375
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "sysmon"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000004.settings]
-        background_opacity = 0.75
-        font_family = "Unifont"
-        stat2 = "cpu_temp"
-
-    [desktop_widgets.widget.desktop-widget-0000000000000005]
-    box_height = 0.0
-    box_width = 0.0
-    cx = 1566.08203125
-    cy = 979.7808837890625
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "weather"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000005.settings]
-        background_opacity = 0.75
-        font_family = "Unifont"
-
     [desktop_widgets.widget.desktop-widget-0000000000000006]
     box_height = 311.5
     box_width = 703.0
-    cx = 841.0069580078125
-    cy = 525.5
+    cx = 382.22390747070312
+    cy = 866.5621337890625
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "nirusaki/clearclock:desktop"
 
@@ -192,11 +157,11 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000007]
     box_height = 184.0
     box_width = 256.0
-    cx = 1546.08203125
-    cy = 641.5
+    cx = 1549.42724609375
+    cy = 592.07440185546875
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "REDACTED-USERNAME/nothing-devices:devices"
 
@@ -207,11 +172,11 @@ widget_order = [
     [desktop_widgets.widget.desktop-widget-0000000000000008]
     box_height = 160.0
     box_width = 480.0
-    cx = 1437.5
-    cy = 317.5
+    cx = 1435.813720703125
+    cy = 317.57888793945312
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "REDACTED-USERNAME/nothing-github:github"
 
@@ -220,13 +185,13 @@ widget_order = [
         corner_radius = 10
 
     [desktop_widgets.widget.desktop-widget-0000000000000010]
-    box_height = 176.0
-    box_width = 224.0
-    cx = 1562.08203125
-    cy = 476.969970703125
+    box_height = 208.0
+    box_width = 256.0
+    cx = 1546.23779296875
+    cy = 152.7877197265625
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "REDACTED-USERNAME/nothing-system:system"
 
@@ -236,13 +201,13 @@ widget_order = [
         show_gpu = false
 
     [desktop_widgets.widget.desktop-widget-0000000000000011]
-    box_height = 192.0
-    box_width = 208.0
-    cx = 1301.5
-    cy = 169.5
+    box_height = 208.0
+    box_width = 216.0
+    cx = 1318.6630859375
+    cy = 501.0906982421875
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "REDACTED-USERNAME/nothing-media:media"
 
@@ -250,37 +215,37 @@ widget_order = [
         background = false
         corner_radius = 10
 
-    [desktop_widgets.widget.desktop-widget-0000000000000012]
-    box_height = 168.0
-    box_width = 256.0
-    cx = 1546.08203125
-    cy = 169.5
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "REDACTED-USERNAME/nothing-pet:pet"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000012.settings]
-        animal = "cat"
-        background = true
-        background_color = "surface_container"
-        corner_radius = 10
-
     [desktop_widgets.widget.desktop-widget-0000000000000013]
     box_height = 128.0
     box_width = 256.0
-    cx = 1546.08203125
-    cy = 781.5
+    cx = 1549.024658203125
+    cy = 457.24493408203125
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "REDACTED-USERNAME/nothing-uptime:uptime"
 
         [desktop_widgets.widget.desktop-widget-0000000000000013.settings]
+        accent_color = "primary"
         background = false
+        card_color = "surface_container"
         corner_radius = 9
+
+    [desktop_widgets.widget.desktop-widget-0000000000000014]
+    box_height = 176.0
+    box_width = 272.0
+    cx = 1541.9775390625
+    cy = 744.3734130859375
+    output = "eDP-1"
+    placement_height = 1067.0
+    placement_width = 1707.0
+    rotation = 0.0
+    type = "REDACTED-USERNAME/nothing-toggles:toggles"
+
+        [desktop_widgets.widget.desktop-widget-0000000000000014.settings]
+        background = false
+        corner_radius = 10
 
 [dock]
 active_scale = 1.1000000163912773
@@ -309,7 +274,6 @@ widget_order = [
     "lockscreen-login-box@HDMI-A-3",
     "lockscreen-widget-0000000000000002",
     "lockscreen-login-box@eDP-1",
-    "lockscreen-widget-0000000000000001",
     "lockscreen-widget-0000000000000003",
     "lockscreen-widget-0000000000000004"
 ]
@@ -351,11 +315,11 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
     box_height = 196.0
     box_width = 720.0
-    cx = 853.0
-    cy = 845.7066650390625
+    cx = 853.5
+    cy = 846.5
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "login_box"
 
@@ -372,35 +336,14 @@ widget_order = [
         show_unlock_hint = true
         show_weather = true
 
-    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
-    box_height = 80.0
-    box_width = 288.0
-    cx = 853.0
-    cy = 245.2698974609375
-    output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
-    rotation = 0.0
-    type = "clock"
-
-        [lockscreen_widgets.widget.lockscreen-widget-0000000000000001.settings]
-        background = true
-        background_color = "surface_container"
-        background_opacity = 0.17000000000000001
-        background_radius = 4.0
-        color = "primary"
-        font_family = "Unifont"
-        format = "{:%H:%M %p}"
-        shadow = true
-
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
     box_height = 288.0
     box_width = 304.0
-    cx = 853.0
-    cy = 453.074951171875
+    cx = 854.00030517578125
+    cy = 469.9404296875
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "sticker"
 
@@ -414,46 +357,39 @@ widget_order = [
 
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000003]
     box_height = 48.0
-    box_width = 288.0
-    cx = 853.0
-    cy = 636.90252685546875
+    box_width = 256.0
+    cx = 854.00030517578125
+    cy = 646.10552978515625
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
     type = "label"
 
         [lockscreen_widgets.widget.lockscreen-widget-0000000000000003.settings]
-        background = true
+        background = false
         background_color = "surface"
-        background_opacity = 0.85999999999999999
+        background_opacity = 1.0
         background_padding = 10.0
         background_radius = 4.0
         color = "primary"
-        font_family = "JetBrainsMono Nerd Font Mono"
+        font_family = ""
+        opacity = 1.0
         title = "REDACTED-DISPLAY-NAME"
 
     [lockscreen_widgets.widget.lockscreen-widget-0000000000000004]
-    box_height = 64.0
-    box_width = 352.0
-    cx = 853.0
-    cy = 165.34489440917969
+    box_height = 224.0
+    box_width = 464.0
+    cx = 854.00030517578125
+    cy = 197.68527221679688
     output = "eDP-1"
-    placement_height = 1066.0
-    placement_width = 1706.0
+    placement_height = 1067.0
+    placement_width = 1707.0
     rotation = 0.0
-    type = "clock"
+    type = "nirusaki/clearclock:desktop"
 
         [lockscreen_widgets.widget.lockscreen-widget-0000000000000004.settings]
-        background = true
-        background_color = "surface"
-        background_opacity = 0.0
-        background_padding = 13.0
-        background_radius = 4.0
-        clock_style = "digital"
-        color = "primary"
-        font_family = "Unifont"
-        format = "{:%a | %b-%d | %Y}"
+        background = false
 
 [nightlight]
 enabled = true
@@ -462,7 +398,7 @@ enabled = true
 background_opacity = 0.79999998211860657
 layer = "overlay"
 offset_y = 10
-scale = 0.90000000000000002
+scale = 0.85000000521540642
 
 [osd.kinds]
 lock_keys = false
@@ -487,7 +423,6 @@ enabled = [
     "icefish/phone-operate",
     "kenn/keybind-cheatsheet",
     "REDACTED-USERNAME/hotspot",
-    "noctalia/wallpaper_depth",
     "nirusaki/clearclock",
     "REDACTED-USERNAME/nothing-calendar",
     "REDACTED-USERNAME/nothing-clock-analog",
@@ -509,7 +444,8 @@ enabled = [
     "REDACTED-USERNAME/nothing-toggles",
     "REDACTED-USERNAME/nothing-uptime",
     "REDACTED-USERNAME/nothing-visualizer",
-    "REDACTED-USERNAME/nothing-weather"
+    "REDACTED-USERNAME/nothing-weather",
+    "noctalia/wallpaper_depth"
 ]
 
 [shell]
@@ -547,7 +483,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "kitty", "luciole", "qt", "umbriel" ]
+    builtin_ids = [ "gtk3", "gtk4", "kitty", "luciole", "niri", "qt", "umbriel" ]
     community_ids = [
         "antigravity",
         "claude-code",

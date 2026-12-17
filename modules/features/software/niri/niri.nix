@@ -10,9 +10,9 @@
   in {
     programs.niri = {
       enable = true;
-      # Use the system dependency set so EGL/GBM match the installed GPU
-      # driver. The flake's standalone cache uses an older graphics runtime.
-      package = pkgs.niri-unstable;
+      # nixpkgs niri: built with the system graphics stack and served by
+      # cache.nixos.org (niri-flake's niri-unstable had no cached build).
+      package = pkgs.niri;
     };
 
     home-manager.users.${username} = {

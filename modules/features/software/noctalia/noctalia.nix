@@ -13,6 +13,7 @@
     repoRoot = config.myConfig.repoRoot;
   in {
     imports = [
+      self.nixosModules.noctaliaNiri
       self.nixosModules.noctaliaKitty
       self.nixosModules.noctaliaVscode
       self.nixosModules.noctaliaSpotify

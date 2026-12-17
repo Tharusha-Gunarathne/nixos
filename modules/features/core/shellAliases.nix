@@ -7,7 +7,7 @@
   }: let
     home = config.home-manager.users.${config.myConfig.primaryUser};
     cachedDesktopPackages = lib.unique (
-      [config.programs.umbriel.package]
+      [config.programs.niri.package config.programs.umbriel.package]
       ++ lib.optionals config.services.displayManager.noctalia-greeter.enable [config.services.displayManager.noctalia-greeter.package]
       ++ lib.optionals (home.programs.noctalia.enable or false) [home.programs.noctalia.package]
       ++ lib.optionals (home.programs.vicinae.enable or false) [home.programs.vicinae.package]

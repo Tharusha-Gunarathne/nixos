@@ -37,6 +37,7 @@
       intel-undervolt
 
       # Session/runtime tooling shared by compositor + plugins
+      xwayland-satellite # X11 apps under niri
       qt6.qt5compat
       ffmpeg
       ffmpegthumbnailer
