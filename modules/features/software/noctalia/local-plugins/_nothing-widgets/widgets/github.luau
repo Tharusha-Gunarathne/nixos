@@ -72,12 +72,17 @@ local function draw()
       return style.TOKENS.accent, ALPHA[lvl]
     end, "grid")
   else
-    body = ui.column({ key = "empty", height = 7 * DOT + 6 * GAP, justify = "center", align = "center" }, {
+    -- Same footprint as the grid so loading / errors never resize the card.
+    body = ui.column({ key = "empty", width = weeks * DOT + (weeks - 1) * GAP, height = 7 * DOT + 6 * GAP,
+      justify = "center", align = "center" }, {
       style.caption(state.error or "LOADING", 11, style.TOKENS.dim, "msg"),
     })
   end
-  local footer = ui.row({ key = "foot", justify = "space_between", visible = state.error ~= nil and grid ~= nil }, {
-    style.caption(state.error or "", 9, style.TOKENS.danger, "err"),
+  -- The error line always takes its space (opacity, not visible) so a
+  -- failed refresh over cached data does not grow the card.
+  local showErr = state.error ~= nil and grid ~= nil
+  local footer = ui.row({ key = "foot", justify = "space_between", opacity = showErr and 1 or 0 }, {
+    style.caption(showErr and state.error or " ", 9, style.TOKENS.danger, "err"),
   })
   desktopWidget.render(style.card({ key = "card", gap = 10 }, { header, body, footer }))
 end

@@ -93,6 +93,10 @@
         "monday": "Monday",
         "sunday": "Sunday"
       }
+    },
+    "slots": {
+      "label": "Device slots",
+      "description": "The widget keeps room for this many devices so it does not resize when one disconnects"
     }
   }
 }

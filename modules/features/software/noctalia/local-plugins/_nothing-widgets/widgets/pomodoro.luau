@@ -13,22 +13,23 @@ local function cfg()
 end
 
 local s = noctalia.state.get("pomodoro") or pomo.new(cfg())
+local draw -- full redraw; update() below gates it while the timer is idle
 
 -- Another placement of this widget shares the timer: follow its changes.
 noctalia.state.watch("pomodoro", function(v)
   if type(v) == "table" and v ~= s then
     s = v
-    update()
+    draw()
   end
 end)
 
 local function set(n)
   s = n
   noctalia.state.set("pomodoro", s)
-  update()
+  draw()
 end
 
-function update()
+draw = function()
   local now = os.time()
   local c = cfg()
   if not s.running and s.elapsed == 0 then
@@ -54,7 +55,7 @@ function update()
     ui.column({ key = "stack", gap = -SIZE, align = "center" }, {
       render.image({ key = "ring", kind = "ring", size = SIZE, dots = 60, value = 1 - pomo.fraction(s, now),
         colours = { on = s.phase == "focus" and style.TOKENS.accent or style.TOKENS.fg, off = "outline_variant" } },
-        function() update() end),
+        function() draw() end),
       ui.column({ key = "c", width = SIZE, height = SIZE, align = "center", justify = "center", gap = 6 }, {
         style.dotText(mmss, 28, style.TOKENS.fg, "t"),
         style.caption(s.phase == "focus" and "FOCUS" or "BREAK", 10, style.TOKENS.dim, "p"),
@@ -70,4 +71,11 @@ function update()
   }))
 end
 
-update()
+-- Running: second ticks redraw the countdown. Idle: only the palette tick,
+-- redrawing within ~2 s of a theme change.
+function update()
+  if s.running or render.paletteChanged() then draw() end
+end
+
+noctalia.setUpdateInterval(render.PALETTE_TICK_MS)
+draw()

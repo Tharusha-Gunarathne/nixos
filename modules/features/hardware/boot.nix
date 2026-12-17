@@ -42,6 +42,25 @@
           -strip PNG24:$out
       '';
   in {
+    # The installer writes the generations group as "/+NixOS generations",
+    # which Limine shows expanded, so every generation clutters the menu.
+    # Write "/" instead: the group starts collapsed and opens on Enter.
+    nixpkgs.overlays = [
+      (_: prev: {
+        limine-install-ng = prev.limine-install-ng.overrideAttrs (old: {
+          postPatch =
+            (old.postPatch or "")
+            + ''
+              substituteInPlace src/install/conf.rs \
+                --replace-fail '"/+{distro} generations"' '"/{distro} generations"' \
+                --replace-fail "\"/+{distro} profile '{name}'\"" "\"/{distro} profile '{name}'\""
+              # Keep the upstream expected-output test in step.
+              sed -i 's|^/+NixOS |/NixOS |' src/tests.rs
+            '';
+        });
+      })
+    ];
+
     hardware.uinput.enable = true;
     boot.kernelModules = ["uinput"];
 

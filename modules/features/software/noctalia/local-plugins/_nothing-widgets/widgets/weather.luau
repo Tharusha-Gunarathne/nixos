@@ -23,12 +23,9 @@ function update()
     local ok, data = pcall(noctalia.json.decode, text)
     if ok and type(data) == "table" then r = wx.read(data.snapshot) end
   end
-  if not r then
-    desktopWidget.render(style.card({ key = "card", align = "center", justify = "center" }, {
-      style.caption("NO WEATHER", 11, style.TOKENS.dim, "none"),
-    }))
-    return
-  end
+  -- No snapshot yet: same pill-and-circles layout with placeholders, so the
+  -- widget keeps its size when weather arrives.
+  r = r or { glyph = "cloud-off", label = "No weather", temp = "--", hi = "--", lo = "--" }
   local f = style.fonts()
   desktopWidget.render(ui.column({ key = "wx", gap = 8, align = "stretch" }, {
     ui.row({ key = "pill", height = 82, radius = math.min(style.TOKENS.radius * 1.7, 41), fill = style.TOKENS.cardFill, border = style.TOKENS.cardBorder,

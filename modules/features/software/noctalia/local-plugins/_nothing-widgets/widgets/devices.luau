@@ -7,6 +7,8 @@ local render = require("./lib/render.luau")
 local PYTHON = "@python@"
 local RING = 64
 local MAX_PER_ROW = 4
+local CELL_W, CELL_H = RING + 36, RING + 24 -- ring + gap + one caption line
+local COL_GAP, ROW_GAP = 14, 12
 local ICONS = {
   laptop = "device-laptop", phone = "device-mobile", headphones = "headphones",
   earbuds = "device-airpods", mouse = "mouse", keyboard = "keyboard", other = "bluetooth",
@@ -37,22 +39,28 @@ local function deviceCell(d)
       ui.glyph({ key = "bolt", name = "bolt", size = 11, color = style.TOKENS.accent, visible = d.charging }),
     }),
   })
-  return ui.column({ key = d.id, align = "center", gap = 6, width = RING + 36 }, {
+  return ui.column({ key = d.id, align = "center", gap = 6, width = CELL_W, height = CELL_H }, {
     ui.column({ key = "stack", gap = -RING, align = "center" }, { ring, centre }),
     style.caption(shortName(d.name), 10, style.TOKENS.dim, "name"),
   })
 end
 
+-- The body is sized for max(slots, #devices) cells, so a device that
+-- disconnects (or the loading / empty state) leaves the card the same size;
+-- the cells present stay centred in it.
+local function body(children)
+  local slots = math.clamp(noctalia.getConfig("slots") or 2, 1, 8)
+  local n = math.max(slots, devices and #devices or 0)
+  local cols = math.min(MAX_PER_ROW, n)
+  local rows = math.ceil(n / MAX_PER_ROW)
+  return ui.column({ key = "body", width = cols * CELL_W + (cols - 1) * COL_GAP,
+    height = rows * CELL_H + (rows - 1) * ROW_GAP, gap = ROW_GAP, align = "center", justify = "center" }, children)
+end
+
 draw = function()
-  if devices == nil then
+  if devices == nil or #devices == 0 then
     desktopWidget.render(style.card({ key = "card", align = "center", justify = "center" }, {
-      style.caption("DEVICES", 11, style.TOKENS.dim, "title"),
-    }))
-    return
-  end
-  if #devices == 0 then
-    desktopWidget.render(style.card({ key = "card", align = "center", justify = "center" }, {
-      style.caption("NO DEVICES", 11, style.TOKENS.dim, "empty"),
+      body({ style.caption(devices == nil and "DEVICES" or "NO DEVICES", 11, style.TOKENS.dim, "msg") }),
     }))
     return
   end
@@ -60,11 +68,11 @@ draw = function()
   for i, d in devices do
     table.insert(row, deviceCell(d))
     if #row == MAX_PER_ROW or i == #devices then
-      table.insert(rows, ui.row({ key = "row" .. #rows, gap = 14, justify = "center" }, row))
+      table.insert(rows, ui.row({ key = "row" .. #rows, gap = COL_GAP, justify = "center" }, row))
       row = {}
     end
   end
-  desktopWidget.render(style.card({ key = "card", align = "center", gap = 12 }, rows))
+  desktopWidget.render(style.card({ key = "card", align = "center", justify = "center" }, { body(rows) }))
 end
 
 local function poll()
@@ -81,10 +89,19 @@ local function poll()
   if not started then busy = false end
 end
 
+-- The tick is short so a theme change recolours the ring PNGs within ~2 s;
+-- devices.py still runs only every poll_seconds.
+local lastPoll = -math.huge
 function update()
-  noctalia.setUpdateInterval(math.max(15, noctalia.getConfig("poll_seconds") or 60) * 1000)
-  poll()
-  draw()
+  local now = os.time()
+  if now - lastPoll >= math.max(15, noctalia.getConfig("poll_seconds") or 60) then
+    lastPoll = now
+    poll()
+    draw()
+  elseif render.paletteChanged() then
+    draw()
+  end
 end
 
+noctalia.setUpdateInterval(render.PALETTE_TICK_MS)
 update()

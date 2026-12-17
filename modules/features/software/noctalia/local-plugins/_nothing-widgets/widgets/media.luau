@@ -3,6 +3,8 @@
 -- artist, and previous / play-pause / next through Noctalia's media IPC.
 local style = require("./lib/style.luau")
 
+local LABEL_W = 170 -- fixed, so a short title does not narrow the card
+
 local NOTE = {
   { 0, 0, 0, 1, 1, 1, 1 }, { 0, 0, 0, 1, 0, 0, 1 }, { 0, 0, 0, 1, 0, 0, 1 },
   { 0, 0, 0, 1, 0, 0, 1 }, { 0, 1, 1, 1, 0, 1, 1 }, { 1, 1, 1, 1, 1, 1, 1 }, { 0, 1, 1, 0, 1, 1, 0 },
@@ -36,18 +38,22 @@ function update()
     })
   end
   local playing = p and p.status == "Playing"
-  local controls = ui.row({ key = "ctl", gap = 6, justify = "center", visible = p ~= nil }, {
-    ui.button({ key = "prev", glyph = "player-skip-back", variant = "ghost", onClick = media("previous") }),
-    style.accentButton("play", playing and "player-pause" or "player-play", media("toggle")),
-    ui.button({ key = "next", glyph = "player-skip-forward", variant = "ghost", onClick = media("next") }),
+  -- Controls and the artist line always take their space (hidden with
+  -- opacity, not visible=false) so the card keeps one size whether or not
+  -- anything is playing.
+  local function act(action) return p and media(action) or function() end end
+  local controls = ui.row({ key = "ctl", gap = 6, justify = "center", opacity = p and 1 or 0 }, {
+    ui.button({ key = "prev", glyph = "player-skip-back", variant = "ghost", onClick = act("previous") }),
+    style.accentButton("play", playing and "player-pause" or "player-play", act("toggle")),
+    ui.button({ key = "next", glyph = "player-skip-forward", variant = "ghost", onClick = act("next") }),
   })
   local artists = p and table.concat(p.artists or {}, ", ") or ""
   desktopWidget.render(style.card({ key = "card", align = "center", gap = 8, minWidth = 190 }, {
     art,
     ui.label({ key = "title", text = p and p.title or "NOTHING PLAYING", fontSize = 13, fontWeight = "semibold",
-      fontFamily = f.sans, color = style.TOKENS.fg, maxLines = 1, maxWidth = 170, textAlign = "center" }),
-    ui.label({ key = "artist", text = artists, fontSize = 11, fontFamily = f.sans, color = style.TOKENS.dim,
-      maxLines = 1, maxWidth = 170, textAlign = "center", visible = artists ~= "" }),
+      fontFamily = f.sans, color = style.TOKENS.fg, maxLines = 1, width = LABEL_W, maxWidth = LABEL_W, textAlign = "center" }),
+    ui.label({ key = "artist", text = artists ~= "" and artists or " ", fontSize = 11, fontFamily = f.sans,
+      color = style.TOKENS.dim, maxLines = 1, width = LABEL_W, maxWidth = LABEL_W, textAlign = "center" }),
     controls,
   }))
 end

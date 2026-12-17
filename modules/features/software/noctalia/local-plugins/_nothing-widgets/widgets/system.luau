@@ -7,6 +7,7 @@ local render = require("./lib/render.luau")
 local units = require("./lib/units.luau")
 
 local RING = 76
+local STAT_W = 64 -- fixed per footer stat, so "9 K" vs "104 K" never resizes the card
 local draw
 
 local function gauge(key, label, pct)
@@ -32,30 +33,26 @@ draw = function()
     noctalia.setGpuMonitoring(wantGpu)
     gpuOn = wantGpu
   end
-  local s = noctalia.systemStats()
-  if not s then
-    desktopWidget.render(style.card({ key = "card", align = "center", justify = "center" }, {
-      style.caption("MONITOR OFF", 11, style.TOKENS.dim, "off"),
-    }))
-    return
-  end
+  -- Monitor off: the same rings and footer showing "--", so the card keeps
+  -- its size instead of collapsing to a caption.
+  local s = noctalia.systemStats() or { cpu = {}, ram = {}, net = {} }
   local gauges = { gauge("cpu", "CPU", s.cpu.usagePercent), gauge("mem", "MEMORY", s.ram.usagePercent) }
   if wantGpu then
     table.insert(gauges, gauge("gpu", "GPU", s.gpu and s.gpu.usagePercent))
   end
   local temp = s.cpu.tempC and string.format("%d°", math.floor(s.cpu.tempC + 0.5)) or "--"
-  local foot = ui.row({ key = "foot", gap = 14, align = "center", justify = "center" }, {
-    ui.row({ key = "t", gap = 3, align = "center" }, {
+  local foot = ui.row({ key = "foot", gap = 6, align = "center", justify = "center" }, {
+    ui.row({ key = "t", width = STAT_W, gap = 3, align = "center", justify = "center" }, {
       ui.glyph({ key = "g", name = "temperature", size = 12, color = style.TOKENS.accent }),
       style.dotText(temp, 12, style.TOKENS.fg, "v"),
     }),
-    ui.row({ key = "rx", gap = 3, align = "center" }, {
+    ui.row({ key = "rx", width = STAT_W, gap = 3, align = "center", justify = "center" }, {
       ui.glyph({ key = "g", name = "arrow-down", size = 12, color = style.TOKENS.accent }),
-      style.dotText(units.rate(s.net.rxBytesPerSec), 12, style.TOKENS.fg, "v"),
+      style.dotText(s.net.rxBytesPerSec and units.rate(s.net.rxBytesPerSec) or "--", 12, style.TOKENS.fg, "v"),
     }),
-    ui.row({ key = "tx", gap = 3, align = "center" }, {
+    ui.row({ key = "tx", width = STAT_W, gap = 3, align = "center", justify = "center" }, {
       ui.glyph({ key = "g", name = "arrow-up", size = 12, color = style.TOKENS.accent }),
-      style.dotText(units.rate(s.net.txBytesPerSec), 12, style.TOKENS.fg, "v"),
+      style.dotText(s.net.txBytesPerSec and units.rate(s.net.txBytesPerSec) or "--", 12, style.TOKENS.fg, "v"),
     }),
   })
   desktopWidget.render(style.card({ key = "card", align = "center", gap = 12 }, {

@@ -6,7 +6,8 @@ local render = require("./lib/render.luau")
 
 local SIZE = 180
 
-function update()
+local draw
+draw = function()
   local now = os.time()
   desktopWidget.render(ui.column({ key = "wrap", align = "center", justify = "center" }, {
     render.image({ key = "face", kind = "analog", size = SIZE,
@@ -14,9 +15,19 @@ function update()
       minute = tonumber(noctalia.formatTime("%M", now)) or 0,
       colours = { face = style.TOKENS.cardColor, ticks = style.TOKENS.dim,
         hands = style.TOKENS.fg, accent = style.TOKENS.accent },
-    }, function() update() end),
+    }, function() draw() end),
   }))
 end
 
-noctalia.setUpdateInterval(15000)
+-- Redraw when the minute turns or within ~2 s of a palette change.
+local lastMinute = nil
+function update()
+  local minute = noctalia.formatTime("%H%M", os.time())
+  if minute ~= lastMinute or render.paletteChanged() then
+    lastMinute = minute
+    draw()
+  end
+end
+
+noctalia.setUpdateInterval(render.PALETTE_TICK_MS)
 update()

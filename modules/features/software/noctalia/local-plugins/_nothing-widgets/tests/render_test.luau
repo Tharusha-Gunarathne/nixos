@@ -37,4 +37,23 @@ T.eq(stale[1], "i1-ring-cpu-aaaa.png", "older file of this instance")
 T.eq(stale[2], "i2-ring-cpu-dddd.png", "file from a previous session")
 -- F4 instance: each script load gets its own token, not the shared "w"
 T.ok(render.INSTANCE ~= "w" and string.match(render.INSTANCE, "^[0-9a-f]+$") ~= nil, "random hex instance")
+-- paletteSignature: changes when a used role's colour or a colour setting changes
+do
+  local colours = { primary = "#ff0000", outline_variant = "#333333" }
+  local cfg = { accent_color = "primary" }
+  local function gc(r) return colours[r] end
+  local function cf(k) return cfg[k] end
+  local roles = { primary = true, outline_variant = true }
+  local a = render.paletteSignature(roles, gc, cf)
+  T.eq(a, render.paletteSignature(roles, gc, cf), "same palette same signature")
+  colours.primary = "#ffaaaa"
+  T.ok(a ~= render.paletteSignature(roles, gc, cf), "theme change changes signature")
+  local b = render.paletteSignature(roles, gc, cf)
+  cfg.accent_color = "tertiary"
+  T.ok(b ~= render.paletteSignature(roles, gc, cf), "accent setting change changes signature")
+  colours.unused = "#000000"
+  local c = render.paletteSignature(roles, gc, cf)
+  colours.unused = "#ffffff"
+  T.eq(c, render.paletteSignature(roles, gc, cf), "roles not baked into PNGs are ignored")
+end
 T.done("render_test")

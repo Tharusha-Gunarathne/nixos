@@ -53,6 +53,15 @@ default = 60
 min = 15
 max = 600
 
+[[desktop_widget.setting]]
+key = "slots"
+type = "int"
+label_key = "settings.slots.label"
+description_key = "settings.slots.description"
+default = 2
+min = 1
+max = 8
+
 [[desktop_widget]]
 id = "github"
 entry = "widgets/github.luau"

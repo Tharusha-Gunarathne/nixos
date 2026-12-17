@@ -24,6 +24,8 @@ files = ["noctalia.toml"]
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
+# Do not pop up the keybind cheatsheet on login (Mod+Shift+/ still opens it).
+show_cheatsheet = false
 # autostart = ["noctalia", "kitty"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
@@ -298,7 +300,7 @@ numlock_toggle = true
 # One key sends the window to the scratchpad and brings it back
 "Mod+Shift+Space" = { action = "window-toggle-scratchpad", repeat = false }
 "Mod+Space" = "scratchpad-toggle"
-"Mod+Tab" = "scratchpad-focus-next"
+"Mod+Tab" = { action = "spawn noctalia msg window-switcher", repeat = false }
 
 # Screenshots via Noctalia (same keys as the old niri setup)
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }

@@ -45,8 +45,10 @@ local function toggle(key, glyph, label, on, onClick)
   local known = on ~= nil
   return ui.column({ key = key, align = "center", gap = 5 }, {
     ui.column({ key = "btn", width = 44, height = 44, radius = 22,
-      fill = on and style.TOKENS.fg or style.TOKENS.cardFill, border = style.TOKENS.cardBorder, borderWidth = 1,
+      fill = on and style.TOKENS.accent or style.TOKENS.cardFill,
+      border = on and style.TOKENS.accent or style.TOKENS.cardBorder, borderWidth = 1,
       align = "center", justify = "center", opacity = known and 1 or 0.4, onClick = known and onClick or nil }, {
+      -- "surface" on the accent, as style.accentButton does.
       ui.glyph({ key = "g", name = glyph, size = 18, color = on and "surface" or style.TOKENS.fg }),
     }),
     style.caption(label, 9, style.TOKENS.dim, "l"),

@@ -31,8 +31,12 @@ function update()
     }))
   end
 
+  -- Always six week rows (a month spans 4-6), so the card does not change
+  -- height from one month to the next.
+  local weeks = cal.grid(year, month, weekStart)
+  while #weeks < 6 do table.insert(weeks, { 0, 0, 0, 0, 0, 0, 0 }) end
   local rows = {}
-  for r, week in cal.grid(year, month, weekStart) do
+  for r, week in weeks do
     local cells = {}
     for c, day in week do
       table.insert(cells, dayCell("c" .. c, day, day == today, cal.isWeekend(c, weekStart)))

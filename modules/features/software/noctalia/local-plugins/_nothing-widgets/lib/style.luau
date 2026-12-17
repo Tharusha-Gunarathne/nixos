@@ -80,20 +80,26 @@ function M.hex(colour: string, fallback: string?): string
   return (n and n.getColor and n.getColor(colour)) or fallback or "#ffffff"
 end
 
--- Fonts load lazily: noctalia.loadFont needs the shell runtime.
-local loaded = nil
+-- Fonts load lazily, one face at a time on first use: every widget is its
+-- own plugin, so loading all five faces eagerly kept 5 x N font copies in
+-- the shell when most widgets only touch two of them.
+local FONT_FILES = {
+  dots = { "NothingDots.ttf", "monospace" },
+  dotsLight = { "NothingDotsLight.ttf", "monospace" },
+  serif = { "NothingSerif.ttf", "serif" },
+  serifLight = { "NothingSerifLight.ttf", "serif" },
+  sans = { "SpaceGrotesk.ttf", "sans-serif" },
+}
+local loaded = setmetatable({}, {
+  __index = function(t, k)
+    local spec = FONT_FILES[k]
+    if not spec then return nil end
+    local family = noctalia.loadFont("fonts/" .. spec[1]) or spec[2]
+    rawset(t, k, family)
+    return family
+  end,
+})
 function M.fonts()
-  if loaded then return loaded end
-  local function load(file, fallback)
-    return noctalia.loadFont("fonts/" .. file) or fallback
-  end
-  loaded = {
-    dots = load("NothingDots.ttf", "monospace"),
-    dotsLight = load("NothingDotsLight.ttf", "monospace"),
-    serif = load("NothingSerif.ttf", "serif"),
-    serifLight = load("NothingSerifLight.ttf", "serif"),
-    sans = load("SpaceGrotesk.ttf", "sans-serif"),
-  }
   return loaded
 end
 

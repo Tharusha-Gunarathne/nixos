@@ -83,10 +83,47 @@ local function prune(dir: string, key: string, keepName: string)
   end
 end
 
+-- Palette roles this script has baked into PNGs. The shell recolours
+-- ui nodes live, but a PNG keeps the hex it was drawn with, and Noctalia
+-- exposes no palette-changed callback to scripts, so ring widgets poll
+-- paletteChanged() on a short tick and redraw when it reports true.
+local usedRoles: { [string]: boolean } = {}
+local lastPalette: string? = nil
+
 local function resolve(colour: string): string
   if string.sub(colour, 1, 1) == "#" then return colour end
+  usedRoles[colour] = true
   return noctalia.getColor(colour) or "#ffffff"
 end
+
+-- Signature of every palette role used so far plus the widget's colour
+-- settings; pure over (roles, getColor, getConfig) so it is testable.
+function M.paletteSignature(roles: { [string]: boolean }, getColor, getConfig): string
+  local names = {}
+  for r in roles do table.insert(names, r) end
+  table.sort(names)
+  local parts = {}
+  for _, r in names do table.insert(parts, r .. "=" .. tostring(getColor(r))) end
+  for _, k in { "accent_color", "card_color", "card_opacity", "corner_radius" } do
+    table.insert(parts, k .. "=" .. tostring(getConfig(k)))
+  end
+  return table.concat(parts, ";")
+end
+
+-- True once each time the resolved palette (or a colour setting) differs
+-- from the previous call. The first call only records a baseline.
+function M.paletteChanged(): boolean
+  local sig = M.paletteSignature(usedRoles, noctalia.getColor, noctalia.getConfig)
+  if lastPalette == nil or sig == lastPalette then
+    lastPalette = sig
+    return false
+  end
+  lastPalette = sig
+  return true
+end
+
+-- Tick period for the palette check: a few getColor lookups, no redraw.
+M.PALETTE_TICK_MS = 2000
 
 -- spec: { key, kind, size, instance, colours = {name = role|hex}, ... }.
 -- Returns a ui.image when a PNG is ready (else a sized empty box) and calls

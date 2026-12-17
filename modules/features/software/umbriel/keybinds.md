@@ -84,7 +84,7 @@ Press `Mod+Alt+/` for Umbriel's raw list of every active bind.
 | `Mod+Shift+P` | Pin above everything (toggle) | Keep a video or calculator on top |
 | `Mod+Shift+Space` | Send window to scratchpad / again = bring it back | Parking a music player or terminal |
 | `Mod+Space` | Show / hide the scratchpad | Peek at the parked window from any workspace |
-| `Mod+Tab` | Next window in the scratchpad | You parked more than one |
+| `Mod+Tab` | Window switcher (Noctalia) | Jumping to any open window |
 
 > **Scenario:** Spotify. Focus it, `Mod+Shift+Space`. It vanishes.
 > From any workspace, `Mod+Space` shows it, `Mod+Space` hides it.
