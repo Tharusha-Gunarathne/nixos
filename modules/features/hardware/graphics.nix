@@ -28,6 +28,9 @@
 
         powerManagement.enable = false; # main culprit of shutdown hangs
         powerManagement.finegrained = false;
+        # Enable nvidia-powerd Dynamic Boost so the laptop GPU can shift CPU headroom
+        # up toward its full 140W TGP during GPU-bound games.
+        dynamicBoost.enable = true;
 
         prime = {
           offload.enable = true;
@@ -53,6 +56,9 @@
       };
     };
 
-    environment.variables.__GL_SHADER_DISK_CACHE_SIZE = "12000000000"; # 12GB, cuts stutter from shader recompiles
+    environment.variables = {
+      __GL_SHADER_DISK_CACHE_SIZE = "12000000000"; # 12GB, cuts stutter from shader recompiles
+      __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1"; # keep compiled game shaders from being pruned
+    };
   };
 }
