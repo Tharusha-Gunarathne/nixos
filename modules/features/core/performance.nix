@@ -33,6 +33,8 @@
 
     # Conservative OOM protection: only acts right before a hard freeze
     # (< 5% RAM AND < 5% swap remaining) while protecting compositor and audio.
+    # Disable duplicate systemd-oomd since earlyoom handles OOM protection.
+    systemd.oomd.enable = false;
     services.earlyoom = {
       enable = true;
       freeMemThreshold = 5;

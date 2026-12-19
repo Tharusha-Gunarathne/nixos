@@ -13,7 +13,11 @@
 
     networking.hostName = "nixos";
     networking.networkmanager.enable = true;
+    networking.modemmanager.enable = false;
     networking.enableIPv6 = false;
+
+    # Don't block boot / login waiting for Wi-Fi association.
+    systemd.services.NetworkManager-wait-online.enable = false;
 
     services.resolved.enable = true;
 

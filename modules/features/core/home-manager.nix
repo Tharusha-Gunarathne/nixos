@@ -20,8 +20,8 @@
     };
 
     systemd.services."home-manager-${utils.escapeSystemdPath username}" = {
-      after = ["dbus.service" "network-online.target"];
-      wants = ["dbus.service" "network-online.target"];
+      after = ["dbus.service"];
+      wants = ["dbus.service"];
       serviceConfig = {
         Restart = "on-failure";
         RestartSec = "3s";

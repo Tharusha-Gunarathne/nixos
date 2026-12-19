@@ -65,7 +65,7 @@
     hardware.uinput.enable = true;
 
     boot.loader = {
-      timeout = 5;
+      timeout = 15;
 
       efi = {
         canTouchEfiVariables = true;
