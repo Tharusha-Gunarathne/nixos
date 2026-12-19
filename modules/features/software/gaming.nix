@@ -47,14 +47,35 @@
       };
     };
   in {
+    # Native Linux NT synchronization driver (/dev/ntsync) for modern Proton/Wine builds
+    boot.kernelModules = ["ntsync"];
+
+    # Disable Intel #AC split-lock sleep throttling: Windows/Denuvo games trigger
+    # frequent split locks across worker threads, and the 10-20ms kernel stalls
+    # cause heavy stutter and thread-timing issues.
+    boot.kernel.sysctl."kernel.split_lock_mitigate" = 0;
+
+    # Valve/SteamOS sched_ext gaming scheduler (scx_lavd): improves 1% lows and
+    # frame-time consistency in CPU-heavy games while auto-adapting on a laptop.
+    services.scx-loader = {
+      enable = true;
+      config = {
+        default_sched = "scx_lavd";
+        default_mode = "Auto";
+      };
+    };
+
     # Steam + Proton
     programs.steam = {
       enable = true;
       remotePlay.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
-      # Ships Proton-GE alongside Valve's own Proton builds in the
-      # Steam Play compatibility tool list.
-      extraCompatPackages = [pkgs.proton-ge-bin];
+      # Ships Proton-GE and Proton-CachyOS alongside Valve's own Proton builds
+      # in the Steam Play compatibility tool list.
+      extraCompatPackages = [
+        pkgs.proton-ge-bin
+        pkgs.proton-cachyos-bin
+      ];
       # Lets you install missing Windows runtimes (vcrun, fonts, etc.) into Proton prefixes.
       protontricks.enable = true;
     };
@@ -99,6 +120,14 @@
       lib,
       ...
     }: {
+      # Expose Nix-managed Proton builds in ~/.local/share/Steam/compatibilitytools.d
+      # so Lutris/umu can select them directly on any fresh machine without colliding
+      # with user-installed builds from ProtonUp-Qt or Lutris.
+      xdg.dataFile = {
+        "Steam/compatibilitytools.d/GE-Proton-Nix".source = pkgs.proton-ge-bin.steamcompattool;
+        "Steam/compatibilitytools.d/Proton-CachyOS-Nix".source = pkgs.proton-cachyos-bin.steamcompattool;
+      };
+
       # Deploy Lutris global defaults as writable files on every switch instead
       # of read-only /nix/store symlinks, so saving preferences in Lutris's UI
       # never fails with EROFS while still reproducing cleanly on fresh machines.
