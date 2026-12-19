@@ -1,57 +1,67 @@
-{localConfig, ...}: {
-  flake.nixosModules.network = {lib, pkgs, ...}: let
-    net = localConfig.network;
-    hasStaticIp = net.static_ip != "";
+{...}: {
+  flake.nixosModules.network = {
+    config,
+    lib,
+    pkgs,
+    ...
+  }: let
+    net = config.myConfig.network;
+    wifiIface = net.wifiInterface;
+    hasStaticIp = net.staticIp != "";
   in {
-    environment.systemPackages = with pkgs; [ iw pciutils ];
-    
+    environment.systemPackages = with pkgs; [iw pciutils];
+
     networking.hostName = "nixos";
     networking.networkmanager.enable = true;
     networking.enableIPv6 = false;
 
     services.resolved.enable = true;
 
-    networking.firewall.extraCommands = ''
-      iptables -I INPUT   -i tun+ -j ACCEPT
-      iptables -I FORWARD -i tun+ -j ACCEPT
-      iptables -I FORWARD -o tun+ -j ACCEPT
-    '';
+    # Allow TUN VPN/proxy traffic (Throne, ProtonVPN, VPS routing) without
+    # accumulating duplicate rules across firewall reloads.
+    networking.firewall = {
+      allowedTCPPorts = net.extraTcpPorts;
 
-    networking.interfaces.wlan0.ipv4.addresses = lib.optionals hasStaticIp [
+      extraCommands = ''
+        iptables -I INPUT   -i tun+ -j ACCEPT
+        iptables -I FORWARD -i tun+ -j ACCEPT
+        iptables -I FORWARD -o tun+ -j ACCEPT
+      '';
+
+      extraStopCommands = ''
+        iptables -D INPUT   -i tun+ -j ACCEPT 2>/dev/null || true
+        iptables -D FORWARD -i tun+ -j ACCEPT 2>/dev/null || true
+        iptables -D FORWARD -o tun+ -j ACCEPT 2>/dev/null || true
+      '';
+    };
+
+    networking.interfaces.${wifiIface}.ipv4.addresses = lib.optionals hasStaticIp [
       {
-        address = net.static_ip;
-        prefixLength = net.prefix_length;
+        address = net.staticIp;
+        prefixLength = net.prefixLength;
       }
     ];
 
-    networking.firewall.allowedTCPPorts = [
-      80 # HTTP
-      443 # HTTPS
-    ] ++ (net.extra_tcp_ports or []);
-
-    # Fix: recover wifi if it comes up greyed out after boot.
+    # Recover Wi-Fi if NetworkManager misses the radio on boot.
     # Uses `after` only (no bindsTo) so it never blocks multi-user.target.
     systemd.services.networkmanager-wifi-recover = {
-      description = "Recover WiFi if NetworkManager missed wlan0 on boot";
+      description = "Recover WiFi if NetworkManager missed ${wifiIface} on boot";
       after = [
-        "sys-subsystem-net-devices-wlan0.device"
+        "sys-subsystem-net-devices-${wifiIface}.device"
         "NetworkManager.service"
       ];
-      wants = ["sys-subsystem-net-devices-wlan0.device"];
+      wants = ["sys-subsystem-net-devices-${wifiIface}.device"];
       wantedBy = ["multi-user.target"];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
         ExecStart = pkgs.writeShellScript "wifi-recover" ''
-          # Wait for NM to be fully settled
           sleep 3
-          # If wifi radio shows as disabled or no devices, reload NM's wifi plugin
           WIFI_STATE=$(${pkgs.networkmanager}/bin/nmcli radio wifi 2>/dev/null || echo "unknown")
           if [ "$WIFI_STATE" = "disabled" ] || [ "$WIFI_STATE" = "unknown" ]; then
             ${pkgs.networkmanager}/bin/nmcli radio wifi on
             sleep 1
           fi
-          # Check if NM can see the wifi device at all
           WIFI_DEV=$(${pkgs.networkmanager}/bin/nmcli -t -f DEVICE,TYPE dev 2>/dev/null | grep ":wifi" | cut -d: -f1)
           if [ -z "$WIFI_DEV" ]; then
             ${pkgs.systemd}/bin/systemctl try-restart NetworkManager.service

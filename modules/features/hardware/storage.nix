@@ -2,12 +2,12 @@
   flake.nixosModules.storage = {...}: {
     services.fstrim.enable = true;
 
-    boot.kernelModules = ["kyber-iosched"];
+    # Match whole block devices (not partitions):
+    # - NVMe multi-queue SSDs perform best with `none` (lowest latency/CPU).
+    # - SATA/USB/MMC block devices use `mq-deadline`.
     services.udev.extraRules = ''
-      # set scheduler for NVMe
-      ACTION=="add|change", KERNEL=="nvme[0-n]*", ATTR{queue/scheduler}="kyber"
-      # set scheduler for SSD/HDD
-      ACTION=="add|change", KERNEL=="sd[a-z]*|mmcblk[0-n]*", ATTR{queue/scheduler}="kyber"
+      ACTION=="add|change", KERNEL=="nvme[0-9]*n[0-9]*", ATTR{queue/scheduler}="none"
+      ACTION=="add|change", KERNEL=="sd[a-z]|mmcblk[0-9]*", ATTR{queue/scheduler}="mq-deadline"
     '';
   };
 }

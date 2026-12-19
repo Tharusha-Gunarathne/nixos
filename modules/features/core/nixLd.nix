@@ -1,5 +1,9 @@
 {...}: {
-  flake.nixosModules.nixLd = {pkgs, lib, ...}: {
+  flake.nixosModules.nixLd = {pkgs, ...}: {
+    # Shared dynamic libraries for unpatched/foreign binaries and uv-managed
+    # Python runtimes. Nix-built Python/uv binaries that dlopen manylinux wheels
+    # receive these libraries via targeted wrappers in dev/python.nix and
+    # dev/development.nix instead of polluting global LD_LIBRARY_PATH.
     programs.nix-ld = {
       enable = true;
       libraries = with pkgs; [
@@ -7,26 +11,14 @@
         zlib
         openssl
         curl
+        libffi
+        ncurses
+        bzip2
+        sqlite
+        xz
+        expat
+        zstd
       ];
     };
-
-    # Separate from nix-ld: this covers *Nix-built* binaries (like uv's
-    # python3.14-env venvs) that dlopen foreign prebuilt wheels (e.g.
-    # onnxruntime's manylinux .so) and need real libstdc++ etc. on the
-    # ordinary LD_LIBRARY_PATH, since they use nixpkgs' own ld.so and
-    # never consult NIX_LD_LIBRARY_PATH.
-    environment.variables.LD_LIBRARY_PATH = lib.makeLibraryPath (with pkgs; [
-      stdenv.cc.cc.lib
-      zlib
-      openssl
-      curl
-      libffi
-      ncurses
-      bzip2
-      sqlite
-      xz
-      expat
-      zstd
-    ]);
   };
 }

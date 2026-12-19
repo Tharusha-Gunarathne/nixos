@@ -1,4 +1,4 @@
-{localConfig, ...}: {
+{...}: {
   flake.nixosModules.graphics = {
     config,
     pkgs,
@@ -35,23 +35,18 @@
         prime = {
           offload.enable = true;
           offload.enableOffloadCmd = true;
-          intelBusId = localConfig.hardware.intel_bus_id;
-          nvidiaBusId = localConfig.hardware.nvidia_bus_id;
+          intelBusId = config.myConfig.hardware.intelBusId;
+          nvidiaBusId = config.myConfig.hardware.nvidiaBusId;
         };
       };
 
       graphics = {
         enable = true;
-        # For 32 bit applications
-        enable32Bit = true; # Before 24.11: hardware.opengl.driSupport32Bit
+        enable32Bit = true;
         extraPackages = with pkgs; [
           intel-media-driver
-          intel-vaapi-driver
-          libva-vdpau-driver
-          libva-utils
-          libvdpau-va-gl
           nvidia-vaapi-driver
-          rocmPackages.clr
+          libva-utils
         ];
       };
     };

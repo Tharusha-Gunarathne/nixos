@@ -2,17 +2,17 @@
   flake.nixosModules.nixosConfiguration = {...}: {
     imports = [
       # core
-      self.nixosModules.nixSettings
-      self.nixosModules.nixLd
       self.nixosModules.options
+      self.nixosModules.nix
+      self.nixosModules.system
+      self.nixosModules.nixLd
       self.nixosModules.packages
       self.nixosModules.overlays
       self.nixosModules.performance
-      self.nixosModules.shellAliases
+      self.nixosModules.rebuild
       self.nixosModules.users
-      self.nixosModules.polkit
       self.nixosModules.homeManager
-      self.nixosModules.journald
+
       # hardware
       self.nixosModules.audio
       self.nixosModules.bluetooth
@@ -28,42 +28,52 @@
       self.nixosModules.firmware
       self.nixosModules.keyboardLeds
       self.nixosModules.fingerprint
-      # software
-      self.nixosModules.mpv
+
+      # desktop
       self.nixosModules.niri
-      self.nixosModules.umbriel
+      self.nixosModules.portals
       self.nixosModules.luciole
       self.nixosModules.noctalia
-      self.nixosModules.edge
-      self.nixosModules.discord
-      self.nixosModules.ferdium
-      self.nixosModules.fish
-      self.nixosModules.flatpak
-      self.nixosModules.git
-      self.nixosModules.kdeconnect
-      self.nixosModules.kitty
-      self.nixosModules.lotion
-      self.nixosModules.obs
-      # self.nixosModules.shutterEncoder
-      self.nixosModules.spotify
-      self.nixosModules.throne
       self.nixosModules.vicinae
+      self.nixosModules.wlrWhichKey
+
+      # dev
+      self.nixosModules.development
+      self.nixosModules.fish
+      self.nixosModules.git
+      self.nixosModules.kitty
+
+      # apps
+      self.nixosModules.edge
+      self.nixosModules.ferdium
+      self.nixosModules.flatpak
+      self.nixosModules.kdeconnect
+      self.nixosModules.lotion
+      self.nixosModules.loupe
+      self.nixosModules.obs
       self.nixosModules.xdm
       self.nixosModules.fastfetch
-      self.nixosModules.loupe
-      self.nixosModules.simpMusic
+
+      # media
+      self.nixosModules.mpv
+      self.nixosModules.spotify
+
+      # networking
       self.nixosModules.tailscale
-      self.nixosModules.wlrWhichKey
+      self.nixosModules.throne
+
+      # gaming
       self.nixosModules.gaming
-      self.nixosModules.development
-      #services
+
+      # services
       self.nixosModules.cockpit
       self.nixosModules.hotspot
       self.nixosModules.virtualization
+
       # user
-      self.nixosModules.gtk
+      self.nixosModules.theming
       self.nixosModules.variables
-      self.nixosModules.desktopEntries
+      self.nixosModules.xdg
     ];
   };
 }

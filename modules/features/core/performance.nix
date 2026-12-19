@@ -27,14 +27,23 @@
   in {
     services.ananicy = {
       enable = true;
-      package = pkgs.ananicy-cpp.overrideAttrs (old: {
-        env =
-          (old.env or {})
-          // {
-            CXXFLAGS = "${old.env.CXXFLAGS or ""} -include cstring -include cstdint";
-          };
-      });
+      package = pkgs.ananicy-cpp;
       rulesProvider = pkgs.ananicy-rules-cachyos;
+    };
+
+    # Conservative OOM protection: only acts right before a hard freeze
+    # (< 5% RAM AND < 5% swap remaining) while protecting compositor and audio.
+    services.earlyoom = {
+      enable = true;
+      freeMemThreshold = 5;
+      freeSwapThreshold = 5;
+      enableNotifications = true;
+      extraArgs = [
+        "--avoid"
+        "(^|/)(niri|noctalia|pipewire|wireplumber|systemd|sshd)$"
+        "--prefer"
+        "(^|/)(cc1plus|clang|rustc|nix|java|node|msedge)$"
+      ];
     };
 
     systemd.user.services.app-prefetch = {

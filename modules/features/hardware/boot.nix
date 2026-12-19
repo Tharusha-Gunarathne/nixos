@@ -1,5 +1,6 @@
-{localConfig, ...}: {
+{...}: {
   flake.nixosModules.boot = {
+    config,
     lib,
     pkgs,
     ...
@@ -7,7 +8,7 @@
     # Windows lives on its own ESP on the other NVMe drive. Limine cannot
     # auto-detect it, so chainload bootmgfw.efi by that partition's GPT
     # PARTUUID (find it with: lsblk -o NAME,PARTTYPENAME,PARTUUID).
-    windowsEsp = (localConfig.storage or {}).windows_esp_partuuid or "";
+    windowsEsp = config.myConfig.storage.windowsEspPartuuid;
 
     # Catppuccin Frappé (pink accent), from github.com/catppuccin/limine.
     frappe = {
@@ -24,9 +25,9 @@
 
     # Recreates catppuccin/limine's preview art: four parallel diagonal
     # bands in the Latte, Frappé, Macchiato and Mocha base colours. Rendered
-    # at the panel's native 2560x1600 so it is never scaled.
-    width = 2560;
-    height = 1600;
+    # at the panel's native resolution so it is never scaled.
+    width = config.myConfig.hardware.displayWidth;
+    height = config.myConfig.hardware.displayHeight;
     band = i: let
       top = width * i / 4 + width / 8;
       bottom = width * i / 4 - width / 8;
@@ -62,7 +63,6 @@
     ];
 
     hardware.uinput.enable = true;
-    boot.kernelModules = ["uinput"];
 
     boot.loader = {
       timeout = 5;
@@ -71,9 +71,6 @@
         canTouchEfiVariables = true;
         efiSysMountPoint = "/boot";
       };
-
-      grub.enable = false;
-      systemd-boot.enable = false;
 
       limine = {
         enable = true;

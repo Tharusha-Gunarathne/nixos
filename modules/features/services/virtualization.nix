@@ -1,11 +1,15 @@
 {...}: {
   flake.nixosModules.virtualization = {
     config,
+    lib,
     pkgs,
     ...
   }: {
     virtualisation.libvirtd = {
       enable = true;
+      # Socket-activated: libvirtd stays idle at boot (0 MB RAM) and starts
+      # transparently the moment virt-manager or virsh connects.
+      onBoot = "ignore";
       qemu = {
         package = pkgs.qemu_kvm;
         runAsRoot = true;
@@ -14,6 +18,9 @@
       };
     };
 
+    # Ensure libvirtd is only socket-activated, not started unconditionally at boot.
+    systemd.services.libvirtd.wantedBy = lib.mkForce [];
+
     programs.virt-manager.enable = true;
 
     users.users.${config.myConfig.primaryUser}.extraGroups = ["libvirtd" "kvm"];
@@ -21,18 +28,18 @@
     environment.variables.LIBVIRT_DEFAULT_URI = "qemu:///system";
 
     environment.systemPackages = with pkgs; [
-      virtiofsd
       spice-gtk
       virtio-win
     ];
 
-    # Declaratively (re)define + autostart the default NAT network,
-    # so a fresh machine doesn't need the manual `virsh net-define` step.
+    # Declaratively (re)define + start the default NAT network automatically
+    # whenever libvirtd starts on demand.
     systemd.services.libvirt-default-network = {
       description = "Ensure libvirt default NAT network is defined and running";
       after = ["libvirtd.service"];
       requires = ["libvirtd.service"];
-      wantedBy = ["multi-user.target"];
+      partOf = ["libvirtd.service"];
+      wantedBy = ["libvirtd.service"];
       path = [pkgs.libvirt];
       serviceConfig = {
         Type = "oneshot";

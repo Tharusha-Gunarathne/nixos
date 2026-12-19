@@ -4,12 +4,6 @@
     config,
     ...
   }: {
-    nixpkgs.config.permittedInsecurePackages = [
-      "electron-39.8.10"
-      "electron-40.10.5"
-      "pnpm-10.29.2"
-    ];
-
     environment.systemPackages = with pkgs; [
       # Core CLI
       vim
@@ -28,13 +22,12 @@
       zip
       lsof
       psmisc
-      
+
       # Browser
       firefox
 
       # Hardware management
       efibootmgr
-      intel-undervolt
 
       # Session/runtime tooling shared by compositor + plugins
       xwayland-satellite # X11 apps under niri
@@ -74,16 +67,12 @@
         localsend
         bleachbit
         timeshift
-        microsoft-edge
-        qt6Packages.qt6ct
         proton-vpn
         kdePackages.ark
         qbittorrent
         obsidian
         qalculate-gtk
         planify
-        varia
-        virtualbox
         varia
 
         # System management

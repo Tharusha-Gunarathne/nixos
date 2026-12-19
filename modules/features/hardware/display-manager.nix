@@ -6,6 +6,7 @@
     ...
   }: let
     username = config.myConfig.primaryUser;
+    avatarImage = config.myConfig.paths.avatarImage;
     greeterPkg = config.services.displayManager.noctalia-greeter.package;
   in {
     # Noctalia Greeter on greetd (nixpkgs module). Appearance (wallpaper,
@@ -20,7 +21,7 @@
       # Look (wallpaper, palette, font, layout) comes from Sync -- don't set
       # those here, greeter.toml wins over sync.toml.
       settings = {
-        cursor.size = 24;
+        cursor.size = 20;
         session.default = "Niri";
         user.default = username; # skip the user picker, open on password
         # Empty Enter hands off to the fingerprint reader (see fingerprint.nix).
@@ -42,7 +43,7 @@
     # AccountsService's own world-readable icon store before the daemon
     # reads its user files.
     systemd.services.accounts-daemon.preStart = ''
-      src=${lib.escapeShellArg "/home/${username}/avatar.png"}
+      src=${lib.escapeShellArg avatarImage}
       icon=/var/lib/AccountsService/icons/${username}
       user=/var/lib/AccountsService/users/${username}
       if [ -f "$src" ]; then

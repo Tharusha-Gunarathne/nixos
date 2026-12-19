@@ -1,6 +1,5 @@
 {...}: {
-  flake.nixosModules.firmware = {pkgs, ...}: {
-    services.fwupd.package = pkgs.fwupd;
+  flake.nixosModules.firmware = {...}: {
     services.fwupd.enable = true;
     systemd.timers.fwupd-refresh.enable = false;
   };

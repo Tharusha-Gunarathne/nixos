@@ -13,21 +13,16 @@
     };
 
     # Third Party Plugins
-    # No nixpkgs follows: keeps the noctalia.cachix.org binaries matching.
-    umbriel.url = "github:noctalia-dev/umbriel";
+    # No nixpkgs follows on luciole/noctalia/vicinae: keeps their Cachix binaries matching.
     luciole.url = "github:noctalia-dev/luciole";
     noctalia.url = "path:./plugins/noctalia";
     vicinae.url = "path:./plugins/vicinae";
     sources.url = "path:./plugins/sources";
-    spicetify-nix = {
-      url = "github:Gerg-L/spicetify-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+
     nix4vscode = {
       url = "github:nix-community/nix4vscode";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixcord.url = "github:FlameFlag/nixcord";
     monique = {
       url = "github:ToRvaLDz/monique";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -67,8 +62,6 @@
       # _module.args injects localConfig into the argument set of every
       # flake-parts module, so modules can declare:
       #   { localConfig, ... }: { flake.nixosModules.foo = ...; }
-      # This is the correct flake-parts mechanism — not flake.specialArgs,
-      # which is not a valid option.
       _module.args.localConfig = localConfig;
     });
 }

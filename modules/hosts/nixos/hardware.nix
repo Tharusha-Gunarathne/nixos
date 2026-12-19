@@ -59,8 +59,6 @@
       ]
       ++ map mkNtfsDataMount drives);
 
-    swapDevices = [];
-
     # Removable NTFS drives mounted from the file manager also use ntfs-3g.
     services.udisks2.settings."mount_options.conf".defaults.ntfs_drivers = "ntfs";
 

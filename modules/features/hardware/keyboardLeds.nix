@@ -1,12 +1,23 @@
 {...}: {
-  flake.nixosModules.keyboardLeds = {
-    pkgs,
-    ...
-  }: let
-    # Loops over /sys/class/leds/, finds scroll-lock inputs, and writes
-    # the current leds_value to brightness. Responds to SIGUSR1 to toggle.
+  flake.nixosModules.keyboardLeds = {pkgs, ...}: let
+    # Pure-Bash scroll-lock LED keeper (zero subprocess forks per tick).
+    # Uses direct globbing, skips redundant sysfs writes, and waits via a
+    # self-owned FIFO so SIGUSR1 toggles take effect immediately.
     ledsDaemon = pkgs.writeShellScript "keyboard-leds-daemon" ''
-      trap sigusr1_handler USR1
+      shopt -s nullglob
+
+      leds_value=1
+
+      apply_leds() {
+        local led_path current
+        for led_path in /sys/class/leds/*input*scrolllock*/brightness; do
+          [ -f "$led_path" ] || continue
+          IFS= read -r current < "$led_path" 2>/dev/null || current=""
+          if [ "$current" != "$leds_value" ]; then
+            printf '%s\n' "$leds_value" > "$led_path" 2>/dev/null || true
+          fi
+        done
+      }
 
       sigusr1_handler() {
         if [ "$leds_value" -eq 1 ]; then
@@ -14,40 +25,37 @@
         else
           leds_value=1
         fi
+        apply_leds
       }
 
-      led_folder="/sys/class/leds/"
-      delay=0.2
-      leds_value=1
+      trap sigusr1_handler USR1
+
+      fifo="$(${pkgs.coreutils}/bin/mktemp -u /run/keyboard-leds.XXXXXX)"
+      ${pkgs.coreutils}/bin/mkfifo "$fifo"
+      exec 3<>"$fifo"
+      ${pkgs.coreutils}/bin/rm -f "$fifo"
 
       while true; do
-        for inner_folder in "$led_folder"*; do
-          name="$(basename "$inner_folder")"
-          if echo "$name" | grep -q "input" && echo "$name" | grep -q "scrolllock"; then
-            led_path="$inner_folder/brightness"
-            if [ -f "$led_path" ]; then
-              echo "$leds_value" > "$led_path" 2>/dev/null || true
-            fi
-          fi
-        done
-        sleep "$delay"
+        apply_leds
+        IFS= read -r -t 0.5 -u 3 || true
       done
     '';
 
     # Sends SIGUSR1 to the running daemon via systemctl (no sudo needed)
     ledsToggle = pkgs.writeShellScriptBin "keyboard-leds-toggle" ''
       echo "Toggling keyboard LEDs..."
-      systemctl kill -s USR1 keyboard-leds.service
+      exec ${pkgs.systemd}/bin/systemctl kill -s USR1 keyboard-leds.service
     '';
   in {
     systemd.services.keyboard-leds = {
       description = "Keyboard scroll-lock LED keeper for Wayland";
-      after = [ "multi-user.target" ];
-      wantedBy = [ "multi-user.target" ];
+      after = ["multi-user.target"];
+      wantedBy = ["multi-user.target"];
 
       serviceConfig = {
         Type = "simple";
-        ExecStart = "${pkgs.coreutils}/bin/nice -n 19 ${pkgs.bash}/bin/bash ${ledsDaemon}";
+        Nice = 19;
+        ExecStart = "${ledsDaemon}";
         Restart = "on-failure";
         RestartSec = "3s";
         StandardOutput = "journal";
@@ -65,7 +73,7 @@
         }
       });
     '';
-    
-    environment.systemPackages = [ ledsToggle ];
+
+    environment.systemPackages = [ledsToggle];
   };
 }

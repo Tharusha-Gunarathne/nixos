@@ -1,16 +1,30 @@
 {...}: {
   flake.nixosModules.lamp = {
     config,
+    lib,
     pkgs,
     ...
   }: let
     username = config.myConfig.primaryUser;
     php = pkgs.php83.buildEnv {
-      extensions = {enabled, all}:
+      extensions = {
+        enabled,
+        all,
+      }:
         pkgs.lib.unique (enabled ++ (with all; [pdo_mysql mysqli mbstring curl zip gd]));
     };
+
+    lampStart = pkgs.writeShellScriptBin "lamp-start" ''
+      exec sudo ${pkgs.systemd}/bin/systemctl start mysql.service httpd.service
+    '';
+    lampStop = pkgs.writeShellScriptBin "lamp-stop" ''
+      exec sudo ${pkgs.systemd}/bin/systemctl stop httpd.service mysql.service
+    '';
+    lampStatus = pkgs.writeShellScriptBin "lamp-status" ''
+      exec ${pkgs.systemd}/bin/systemctl status httpd.service mysql.service --no-pager
+    '';
   in {
-    # Apache
+    # Apache (on-demand via lamp-start / lamp-stop to save RAM at boot)
     services.httpd = {
       enable = true;
       enablePHP = true;
@@ -44,29 +58,33 @@
       };
     };
 
-    # MariaDB (MySQL drop-in)
+    # MariaDB (MySQL drop-in, on-demand via lamp-start / lamp-stop)
     services.mysql = {
       enable = true;
       package = pkgs.mariadb;
       settings.mysqld = {
         bind-address = "127.0.0.1";
       };
-      # Create per-project databases/users via adminer or the mysql CLI as needed —
-      # ensureUsers can't set a usable password (anything here ends up world-readable
-      # in /nix/store), so project credentials don't belong in this module.
     };
+
+    # Keep Apache and MariaDB stopped at boot until explicitly started.
+    systemd.services.httpd.wantedBy = lib.mkForce [];
+    systemd.services.mysql.wantedBy = lib.mkForce [];
 
     # Web root with correct permissions
     systemd.tmpfiles.rules = [
       "d /var/www/html 0755 wwwrun wwwrun -"
     ];
 
-    # CLI tools available system-wide
+    # CLI tools & on-demand helpers
     environment.systemPackages = with pkgs; [
       php
       php83Packages.composer
       mariadb
       adminer
+      lampStart
+      lampStop
+      lampStatus
     ];
 
     # Give primary user access to web root
