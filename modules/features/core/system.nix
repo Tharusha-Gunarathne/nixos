@@ -2,6 +2,10 @@
   flake.nixosModules.system = {...}: {
     security.polkit.enable = true;
 
+    # Dynamically resolve hardcoded /bin/* and /usr/bin/* paths from $PATH
+    # for scripts, IDE extensions, and third-party dev tools.
+    services.envfs.enable = true;
+
     # Cap persistent journal size so logs can't silently eat the root disk.
     services.journald.settings.Journal = {
       SystemMaxUse = "200M";

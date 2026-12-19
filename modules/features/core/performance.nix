@@ -25,6 +25,12 @@
       fi
     '';
   in {
+    # Prevent ENOSPC watcher limits across IDEs, dev servers, and desktop sync.
+    boot.kernel.sysctl = {
+      "fs.inotify.max_user_watches" = 524288;
+      "fs.inotify.max_user_instances" = 1024;
+    };
+
     services.ananicy = {
       enable = true;
       package = pkgs.ananicy-cpp;

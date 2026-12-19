@@ -67,6 +67,7 @@
 
       # services
       self.nixosModules.cockpit
+      self.nixosModules.containers
       self.nixosModules.hotspot
       self.nixosModules.virtualization
 

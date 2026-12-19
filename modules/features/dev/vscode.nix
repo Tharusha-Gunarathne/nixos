@@ -6,28 +6,6 @@
   }: let
     username = config.myConfig.primaryUser;
 
-    extensions =
-      pkgs.nix4vscode.forVscode [
-        "pkief.material-icon-theme"
-        "esbenp.prettier-vscode"
-        "mechatroner.rainbow-csv"
-        "yzane.markdown-pdf"
-        "ritwickdey.liveserver"
-        "kdl-org.kdl"
-        "jnoortheen.nix-ide"
-        "ecmel.vscode-html-css"
-        "anthropic.claude-code"
-        "tomoki1207.pdf"
-      ]
-      ++ (with pkgs.vscode-extensions; [
-        ms-python.python
-        ms-python.debugpy
-        ms-vscode.cpptools
-        ms-vscode.cpptools-extension-pack
-        bmewburn.vscode-intelephense-client
-        jdinhlife.gruvbox
-      ]);
-
     vscodeSettings = {
       "workbench.iconTheme" = "material-icon-theme";
       "editor.fontFamily" = "JetBrainsMono Nerd Font";
@@ -46,7 +24,7 @@
       };
       "editor.defaultFormatter" = "esbenp.prettier-vscode";
       "markdown-pdf.executablePath" = "${pkgs.microsoft-edge}/bin/microsoft-edge";
-      "python.defaultInterpreterPath" = "${config.myConfig.pythonPackage}/bin/python";
+      "python.defaultInterpreterPath" = "/etc/profiles/per-user/${username}/bin/python";
       "php.validate.enable" = false;
       "php.suggest.basic" = false;
       "[nix]" = {
@@ -113,6 +91,7 @@
             "terminal.integrated.defaultProfile.linux",
             "terminal.integrated.profiles.linux",
             "markdown-pdf.executablePath",
+            "python.defaultInterpreterPath",
         ]
         for key in managed_keys:
             current[key] = defaults[key]
@@ -152,11 +131,14 @@
         ${mergeSettingsScript} "$SETTINGS" "${settingsJson}"
       '';
 
+      # Use vscode.fhs with a mutable extensions directory so Marketplace
+      # extensions, language servers, and inline suggestion providers run in a
+      # standard Linux FHS without hitting read-only /nix/store symlinks.
+      # noctaliaVscode still injects noctalia.noctaliatheme via mkAfter.
       programs.vscode = {
         enable = true;
-        profiles.default = {
-          extensions = extensions;
-        };
+        package = pkgs.vscode.fhs;
+        mutableExtensionsDir = true;
       };
     };
   };

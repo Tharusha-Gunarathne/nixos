@@ -24,12 +24,20 @@
 
       home.sessionPath = [
         "$HOME/.local/bin"
+        "$HOME/.local/share/npm/bin"
+        "$HOME/.bun/bin"
+        "$HOME/.local/share/go/bin"
+        "$HOME/.local/share/cargo/bin"
       ];
 
       home.sessionVariables = {
         XDG_SESSION_TYPE = "wayland";
         NIXOS_OZONE_WL = "1";
         GI_TYPELIB_PATH = "/run/current-system/sw/lib/girepository-1.0";
+        NPM_CONFIG_PREFIX = "$HOME/.local/share/npm";
+        GOPATH = "$HOME/.local/share/go";
+        CARGO_HOME = "$HOME/.local/share/cargo";
+        RUSTUP_HOME = "$HOME/.local/share/rustup";
       };
 
       # Read the GitHub PAT at shell startup from .env.local so it never
