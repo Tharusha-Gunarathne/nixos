@@ -26,6 +26,7 @@
           "uid=${uid}"
           "gid=100"
           "rw"
+          "noatime"
           "nofail"
           "umask=022"
           "windows_names"
