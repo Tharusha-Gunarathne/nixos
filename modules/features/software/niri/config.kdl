@@ -90,6 +90,9 @@ output "eDP-1" {
     // Run `niri msg outputs` while inside a niri instance to list all outputs and their modes.
     mode "2560x1600@240.000"
 
+    // Enable Adaptive Sync / VRR only when a matching window (e.g. a game) requests it.
+    variable-refresh-rate on-demand=true
+
     // You can use integer or fractional scale, for example use 1.5 for 150% scale.
     scale 1.5
 
@@ -433,6 +436,35 @@ window-rule {
 window-rule {
     geometry-corner-radius 8
     clip-to-geometry true
+}
+
+// Games (Steam/Proton, Lutris/Wine, Gamescope): disable desktop translucency,
+// rounded-corner clipping, and Noctalia blur/xray so games render cleanly.
+window-rule {
+    match app-id=r#"^steam_app_\d+$"#
+    match app-id=r#"(?i)\.exe$"#
+    match app-id=r#"^gamescope$"#
+
+    opacity 1.0
+    geometry-corner-radius 0
+    clip-to-geometry false
+    background-effect {
+        blur false
+        xray false
+    }
+}
+
+// Open titled game windows directly in fullscreen so Niri does not tile-resize
+// them mid-startup (prevents orphaned XWayland resize tooltips like AC Valhalla's
+// 60x19 dimension box while leaving fixed-size splash screens and Wine tools alone).
+window-rule {
+    match app-id=r#"^steam_app_\d+$"# is-floating=false
+    match app-id=r#"(?i)\.exe$"# title=r#".+"# is-floating=false
+    match app-id=r#"^gamescope$"#
+    exclude app-id=r#"(?i)^(winecfg|regedit|explorer|control|taskmgr|msiexec|uninstaller|setup|install).*\.exe$"#
+
+    open-fullscreen true
+    variable-refresh-rate true
 }
 
 binds {
