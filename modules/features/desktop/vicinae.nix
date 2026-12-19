@@ -78,12 +78,40 @@
           close_on_focus_loss = true;
           activate_on_single_click = true;
           launcher_window = {
-            opacity = 0.95;
+            opacity = 1.0;
+            material = "none";
             layer_shell = {
               keyboard_interactivity = "on_demand";
             };
           };
           providers = {
+            # Keep background file indexing enabled, but scope it to user
+            # content directories instead of all of $HOME (avoids indexing
+            # .cache/.local/.arduino15/Steam/npm into a multi-GiB DB).
+            files = {
+              enabled = true;
+              preferences = {
+                autoIndexing = true;
+                indexingPaths = [
+                  "/home/${username}/Desktop"
+                  "/home/${username}/Documents"
+                  "/home/${username}/Downloads"
+                  "/home/${username}/Music"
+                  "/home/${username}/Pictures"
+                  "/home/${username}/Videos"
+                  "/home/${username}/dev"
+                  config.myConfig.repoRoot
+                ];
+                excludedIndexingPaths = [
+                  "/home/${username}/.cache"
+                  "/home/${username}/.local"
+                  "/home/${username}/.config"
+                  "/home/${username}/.arduino15"
+                  "/home/${username}/.npm"
+                  "/home/${username}/.bun"
+                ];
+              };
+            };
             applications = {
               preferences = {
                 defaultAction = "launch";

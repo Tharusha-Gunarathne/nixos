@@ -346,19 +346,11 @@ window-rule {
 window-rule {
     geometry-corner-radius 8
     clip-to-geometry true
-    opacity 0.98
+    opacity 1.0
     background-effect {
         blur true
         xray true
     }
-}
-
-window-rule {
-    match app-id="mpv"
-    match app-id="Lotion"
-    match app-id="microsoft-edge"
-    match app-id=r#"\.virt-manager"#
-    opacity 1.0
 }
 
 layer-rule {

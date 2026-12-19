@@ -10,32 +10,12 @@
     pl2Watts = 162;
     pl2WindowSec = 56;
 
-    # Lenovo Legion EC / intel_rapl_mmio can clamp PL1/PL2 separately from MSR
-    # 0x610 (the lower of MSR and MMIO always wins). Mirror the configured
-    # limits to both intel-rapl:0 (MSR) and intel-rapl-mmio:0 (MMIO) sysfs
-    # domains so power limits behave consistently like Windows ThrottleStop.
-    syncRaplSysfs = pkgs.writeShellScript "sync-rapl-sysfs" ''
-      pl1_uw=$(( ${toString pl1Watts} * 1000000 ))
-      pl1_us=$(( ${toString pl1WindowSec} * 1000000 ))
-      pl2_uw=$(( ${toString pl2Watts} * 1000000 ))
-      pl2_us=$(( ${toString pl2WindowSec} * 1000000 ))
-
-      for domain in /sys/class/powercap/intel-rapl:0 /sys/class/powercap/intel-rapl-mmio:0; do
-        [ -d "$domain" ] || continue
-        [ -w "$domain/constraint_0_power_limit_uw" ] && printf '%s\n' "$pl1_uw" > "$domain/constraint_0_power_limit_uw" 2>/dev/null || true
-        [ -w "$domain/constraint_0_time_window_us" ] && printf '%s\n' "$pl1_us" > "$domain/constraint_0_time_window_us" 2>/dev/null || true
-        [ -w "$domain/constraint_1_power_limit_uw" ] && printf '%s\n' "$pl2_uw" > "$domain/constraint_1_power_limit_uw" 2>/dev/null || true
-        [ -w "$domain/constraint_1_time_window_us" ] && printf '%s\n' "$pl2_us" > "$domain/constraint_1_time_window_us" 2>/dev/null || true
-        [ -w "$domain/enabled" ] && printf '1\n' > "$domain/enabled" 2>/dev/null || true
-      done
-    '';
-
-    # Quick diagnostic helper to verify voltage offsets + MSR/MMIO power limits.
+    # Diagnostic helper to inspect MSR undervolt offsets and RAPL power limits.
     undervoltStatus = pkgs.writeShellScriptBin "undervolt-status" ''
       echo "=== MSR Undervolt & Power Limits ==="
       sudo ${pkgs.undervolt}/bin/undervolt --read
       echo ""
-      echo "=== RAPL Sysfs Domains (MSR & MMIO) ==="
+      echo "=== RAPL Sysfs Domains ==="
       for domain in /sys/class/powercap/intel-rapl:0 /sys/class/powercap/intel-rapl-mmio:0; do
         [ -d "$domain" ] || continue
         name="$(cat "$domain/name" 2>/dev/null || basename "$domain")"
@@ -67,12 +47,10 @@
       AllowSuspendThenHibernate = "no";
     };
 
-    # Hardened CPU undervolt + PL1/PL2 power limits (ThrottleStop-style):
-    # Requires BIOS "Legion Optimization" enabled & "Undervolt Protection" disabled.
-    # services.undervolt automatically loads `msr` and installs `undervolt-sleep`
-    # for wake-from-suspend; `useTimer = true` re-applies every 30s to counter
-    # EC / power-profile resets, and ExecStartPost/ExecStopPost mirrors PL1/PL2
-    # to both MSR and MMIO RAPL domains.
+    # CPU undervolt + PL1/PL2 power limits via native services.undervolt
+    # (automatically loads `msr` and reapplies after sleep via undervolt-sleep).
+    # Avoid writing directly to intel-rapl-mmio or running a 30s timer, which
+    # can trip Lenovo Legion EC power-limit / 400 MHz clamping.
     services.undervolt = lib.mkIf config.myConfig.isUnderVoltEnabled {
       enable = true;
       coreOffset = -80;
@@ -86,21 +64,10 @@
         limit = pl2Watts;
         window = pl2WindowSec;
       };
-      useTimer = true;
     };
 
     systemd.services.undervolt = lib.mkIf config.myConfig.isUnderVoltEnabled {
       after = ["systemd-modules-load.service"];
-      serviceConfig = {
-        ExecStartPost = "+${syncRaplSysfs}";
-        LogLevelMax = "warning";
-      };
-    };
-
-    systemd.services.undervolt-sleep = lib.mkIf config.myConfig.isUnderVoltEnabled {
-      serviceConfig = {
-        ExecStopPost = "+${syncRaplSysfs}";
-      };
     };
 
     environment.systemPackages = lib.optionals config.myConfig.isUnderVoltEnabled [

@@ -14,7 +14,6 @@
 
     boot.kernelParams = [
       "nvidia.NVreg_PreserveVideoMemoryAllocations=0"
-      "nvidia.NVreg_EnableGPUFirmware=0"
     ];
 
     systemd.services.display-manager.serviceConfig.TimeoutStopSec = "10s";
@@ -22,12 +21,17 @@
     hardware = {
       nvidia = {
         modesetting.enable = true;
-        open = false;
+        # Official NVIDIA open kernel modules for RTX 40-series (Ada Lovelace).
+        open = true;
         nvidiaSettings = true;
         package = config.boot.kernelPackages.nvidiaPackages.stable;
 
-        powerManagement.enable = false; # main culprit of shutdown hangs
-        powerManagement.finegrained = false;
+        # Keep suspend VRAM preservation off (avoids shutdown hangs), while
+        # enabling PCIe Runtime D3 (finegrained) so the RTX 4060 powers down
+        # when idle and wakes on demand for nvidia-offload / games.
+        powerManagement.enable = false;
+        powerManagement.finegrained = true;
+
         # Enable nvidia-powerd Dynamic Boost so the laptop GPU can shift CPU headroom
         # up toward its full 140W TGP during GPU-bound games.
         dynamicBoost.enable = true;
