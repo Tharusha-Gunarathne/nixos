@@ -14,21 +14,10 @@ capsule_opacity = 0.24999999441206455
 capsule_radius = 5
 center = [ "notifications", "clock", "workspaces", "status" ]
 color = "primary"
-end = [
-    "tray",
-    "toggle",
-    "network",
-    "bluetooth",
-    "volume",
-    "brightness",
-    "battery",
-    "control-center",
-    "REDACTED-USERNAME/nothing-glyph:audio-relay",
-    "REDACTED-USERNAME/nothing-visualizer:audio-relay"
-]
+end = [ "tray", "toggle", "network", "bluetooth", "volume", "brightness", "battery", "control-center" ]
 font_weight = 400
 radius = 10
-start = [ "wallpaper", "sysmon", "widget", "media" ]
+start = [ "wallpaper", "sysmon", "widget", "media", "bar" ]
 thickness = 32
 
 [calendar]
@@ -57,10 +46,8 @@ type = "power_profile"
 type = "dark_mode"
 
 [desktop_widgets]
-enabled = true
 schema_version = 2
 widget_order = [
-    "desktop-widget-0000000000000001",
     "desktop-widget-0000000000000002",
     "desktop-widget-0000000000000003",
     "desktop-widget-0000000000000006",
@@ -76,25 +63,6 @@ widget_order = [
     cell_size = 8
     major_interval = 4
     visible = false
-
-    [desktop_widgets.widget.desktop-widget-0000000000000001]
-    box_height = 352.0
-    box_width = 536.0
-    cx = 841.49993896484375
-    cy = 405.5
-    enabled = false
-    output = "eDP-1"
-    placement_height = 1067.0
-    placement_width = 1707.0
-    rotation = 0.0
-    type = "clock"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000001.settings]
-        background = false
-        clock_style = "digital"
-        color = "secondary"
-        font_family = "Unifont"
-        format = "{:%H:%M}"
 
     [desktop_widgets.widget.desktop-widget-0000000000000002]
     box_height = 112.0
@@ -135,10 +103,10 @@ widget_order = [
         layout = "vertical"
 
     [desktop_widgets.widget.desktop-widget-0000000000000006]
-    box_height = 311.5
-    box_width = 703.0
-    cx = 382.22390747070312
-    cy = 866.5621337890625
+    box_height = 370.32421875
+    box_width = 784.859375
+    cx = 853.5
+    cy = 452.029296875
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -159,6 +127,7 @@ widget_order = [
     box_width = 256.0
     cx = 1549.42724609375
     cy = 592.07440185546875
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -174,6 +143,7 @@ widget_order = [
     box_width = 480.0
     cx = 1435.813720703125
     cy = 317.57888793945312
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -189,6 +159,7 @@ widget_order = [
     box_width = 256.0
     cx = 1546.23779296875
     cy = 152.7877197265625
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -205,6 +176,7 @@ widget_order = [
     box_width = 216.0
     cx = 1318.6630859375
     cy = 501.0906982421875
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -220,6 +192,7 @@ widget_order = [
     box_width = 256.0
     cx = 1549.024658203125
     cy = 457.24493408203125
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -237,6 +210,7 @@ widget_order = [
     box_width = 272.0
     cx = 1541.9775390625
     cy = 744.3734130859375
+    enabled = false
     output = "eDP-1"
     placement_height = 1067.0
     placement_width = 1707.0
@@ -445,7 +419,8 @@ enabled = [
     "REDACTED-USERNAME/nothing-uptime",
     "REDACTED-USERNAME/nothing-visualizer",
     "REDACTED-USERNAME/nothing-weather",
-    "noctalia/wallpaper_depth"
+    "noctalia/wallpaper_depth",
+    "raycursive/niri-displays"
 ]
 
 [shell]
@@ -458,7 +433,7 @@ polkit_agent = true
 screen_time_enabled = true
 settings_show_advanced = true
 ui_scale = 1.0500000081956387
-umbriel_audio_provider_enabled = true
+umbriel_audio_provider_enabled = false
 
     [shell.animation]
     speed = 0.60000000894069672
@@ -483,7 +458,7 @@ source = "wallpaper"
 wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
-    builtin_ids = [ "gtk3", "gtk4", "kitty", "luciole", "niri", "qt", "umbriel" ]
+    builtin_ids = [ "gtk3", "gtk4", "kitty", "luciole", "niri", "qt" ]
     community_ids = [
         "antigravity",
         "claude-code",
@@ -514,6 +489,9 @@ directory = "REDACTED-HOME/Pictures/Wallpapers"
 
     [wallpaper.monitors.eDP-1]
     path = "REDACTED-BY-GIT-FILTER"
+
+[widget.bar]
+type = "raycursive/niri-displays:bar"
 
 [widget.clock]
 format = "{:%H:%M %a, %B %d}"

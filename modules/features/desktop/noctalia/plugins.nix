@@ -17,14 +17,33 @@
 
     pillowPython = pkgs.python3.withPackages (ps: [ps.pillow]);
 
-    # phone-operate shows "No devices" in the bar when nothing is paired;
-    # hide the widget until a phone is connected.
+    # phone-operate:
+    # - Hide the bar widget until a phone is connected ("No devices" otherwise).
+    # - Cache pc.trTable in lib/common.luau instead of copying the 175-key
+    #   table across FFI on every tr() call (~45x per panel render).
+    # - Skip panel.luau background renders while the panel is closed; without
+    #   both fixes, KDE Connect / ADB state bursts exceed Noctalia's Luau CPU
+    #   budget and Noctalia disables icefish/phone-operate:main.
     # ClearClock's frosted-glass font uses render.py, which needs Pillow.
     communityPlugins = pkgs.runCommand "noctalia-community-plugins-patched" {} ''
       cp -r --no-preserve=mode ${inputs.noctalia.inputs.noctalia-community-plugins} $out
       substituteInPlace $out/phone-operate/widget.luau \
         --replace-fail '	barWidget.render(container(' '	barWidget.setVisible(d ~= nil)
       	barWidget.render(container('
+
+      substituteInPlace $out/phone-operate/lib/common.luau \
+        --replace-fail $'function M.t(key)\n\tlocal table = noctalia.state.get("pc.trTable") or {}\n\treturn table[key] or key\nend' \
+        $'local cachedTrLang, cachedTrTable = nil, nil\nfunction M.t(key)\n\tlocal lang = noctalia.state.get("pc.lang")\n\tif not cachedTrTable or lang ~= cachedTrLang then\n\t\tlocal tbl = noctalia.state.get("pc.trTable")\n\t\tif tbl then\n\t\t\tcachedTrLang = lang\n\t\t\tcachedTrTable = tbl\n\t\telse\n\t\t\treturn key\n\t\tend\n\tend\n\treturn cachedTrTable[key] or key\nend'
+
+      substituteInPlace $out/phone-operate/panel.luau \
+        --replace-fail $'local lastMediaSync = 0\nfunction update()\n' \
+        $'local lastMediaSync = 0\nlocal panelOpen = false\nfunction update()\n\tif not panelOpen then noctalia.setUpdateInterval(3000); return end\n' \
+        --replace-fail $'function onOpen()\n' \
+        $'function onOpen()\n\tpanelOpen = true\n' \
+        --replace-fail 'function onClose() noctalia.setUpdateInterval(3000) end' \
+        'function onClose() panelOpen = false; noctalia.setUpdateInterval(3000) end' \
+        --replace-fail $'noctalia.state.watch("pc.devices", render)\nnoctalia.state.watch("pc.order", render)\nnoctalia.state.watch("pc.selected", render)\nnoctalia.state.watch("pc.backend", render)\nnoctalia.state.watch("pc.imageMap", render)\nnoctalia.state.watch("pc.trTable", render)\nnoctalia.state.watch("pc.aliasMap", render)\nnoctalia.state.watch("pc.running", render)' \
+        $'local function renderIfOpen() if panelOpen then render() end end\nnoctalia.state.watch("pc.devices", renderIfOpen)\nnoctalia.state.watch("pc.order", renderIfOpen)\nnoctalia.state.watch("pc.selected", renderIfOpen)\nnoctalia.state.watch("pc.backend", renderIfOpen)\nnoctalia.state.watch("pc.imageMap", renderIfOpen)\nnoctalia.state.watch("pc.trTable", renderIfOpen)\nnoctalia.state.watch("pc.aliasMap", renderIfOpen)\nnoctalia.state.watch("pc.running", renderIfOpen)'
 
       substituteInPlace $out/clearclock/wallpaper.luau \
         --replace-fail '{"python3", ' '{"${pillowPython}/bin/python3", '
